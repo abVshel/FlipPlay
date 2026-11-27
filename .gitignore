@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+flipplay-api/vendor/
+flipplay-api/node_modules/
+
+# Environment & Secrets
+.env
+flipplay-api/.env
+flipplay-api/.env.backup
+flipplay-api/.env.production
+!flipplay-api/.env.example
+
+# Laravel Runtime & Cache
+flipplay-api/storage/*.key
+flipplay-api/storage/logs/*.log
+flipplay-api/storage/framework/cache/data/*
+flipplay-api/storage/framework/sessions/*
+flipplay-api/storage/framework/views/*.php
+flipplay-api/bootstrap/cache/*.php
+flipplay-api/database/*.sqlite
+flipplay-api/database/*.sqlite-journal
+flipplay-api/.phpunit.result.cache
+
+# OS & Editor files
+.DS_Store
+Thumbs.db

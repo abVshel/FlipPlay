@@ -1,0 +1,339 @@
+{
+  "info": {
+    "_postman_id": "4e8c9b72-6a1f-4d3e-9a21-8b5f1c7e4d90",
+    "name": "FlipPlay REST API - Modul 4",
+    "description": "Koleksi pengujian lengkap REST API Laravel 12 FlipPlay (Modul 4: CRUD, Eloquent ORM, Form Request Validation, API Resource, & Many-to-Many Relationship).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Happy Path",
+      "item": [
+        {
+          "name": "1.1 GET All Media (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media"]
+            }
+          }
+        },
+        {
+          "name": "1.2 GET Search Media (?search=Frieren) (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/media?search=Frieren",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Frieren"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.3 POST Create Media (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Your Name\",\n  \"type\": \"Anime\",\n  \"genre\": \"Romance, Supernatural, Drama\",\n  \"release_year\": 2016,\n  \"rating\": 8.8,\n  \"synopsis\": \"Dua remaja bertukar tubuh secara misterius dan mencari satu sama lain sebelum bencana komet jatuh.\",\n  \"cover_image\": \"assets/images/anime-cover.png\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media"]
+            }
+          }
+        },
+        {
+          "name": "1.4 GET Detail Media + Users (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/media/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media", "1"]
+            }
+          }
+        },
+        {
+          "name": "1.5 PATCH Update Media (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 9.5,\n  \"synopsis\": \"Penyihir elf Frieren berkelana melintasi benua untuk memahami makna waktu dan kenangan bersama rekan-rekan barunya.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/media/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media", "1"]
+            }
+          }
+        },
+        {
+          "name": "1.6 GET All Users + Collection Count (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "1.7 GET User & Collection (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1"]
+            }
+          }
+        },
+        {
+          "name": "1.8 POST Add Media to User Collection (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection"]
+            }
+          }
+        },
+        {
+          "name": "1.9 DELETE Remove Media from User Collection (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection", "2"]
+            }
+          }
+        },
+        {
+          "name": "1.10 DELETE Media (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/media/9",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media", "9"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Failure Path",
+      "item": [
+        {
+          "name": "2.1 POST Media dengan Judul Kosong (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"type\": \"Anime\",\n  \"genre\": \"Action\",\n  \"release_year\": 2024\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media"]
+            }
+          }
+        },
+        {
+          "name": "2.2 POST Media dengan Judul Duplikat (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Frieren: Beyond Journey's End\",\n  \"type\": \"Anime\",\n  \"genre\": \"Adventure, Fantasy\",\n  \"release_year\": 2023\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media"]
+            }
+          }
+        },
+        {
+          "name": "2.3 GET Media ID Tidak Ditemukan (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/media/999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "media", "999"]
+            }
+          }
+        },
+        {
+          "name": "2.4 POST Add Media Duplikat ke Koleksi User yang Sama (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
