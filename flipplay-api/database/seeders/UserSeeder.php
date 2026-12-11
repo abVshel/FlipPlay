@@ -16,17 +16,20 @@ class UserSeeder extends Seeder
         $users = [
             [
                 'name' => 'Budi Santoso',
-                'email' => 'budi@flipplay.test',
+                'email' => 'budi@flipplay.local',
+                'role' => 'user',
                 'password' => Hash::make('password123'),
             ],
             [
                 'name' => 'Siti Aminah',
-                'email' => 'siti@flipplay.test',
+                'email' => 'siti@flipplay.local',
+                'role' => 'user',
                 'password' => Hash::make('password123'),
             ],
             [
-                'name' => 'Andi Pratama',
-                'email' => 'andi@flipplay.test',
+                'name' => 'Creator Studio FlipPlay',
+                'email' => 'creator@flipplay.local',
+                'role' => 'creator',
                 'password' => Hash::make('password123'),
             ],
         ];

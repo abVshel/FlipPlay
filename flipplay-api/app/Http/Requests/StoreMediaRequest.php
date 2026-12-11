@@ -28,7 +28,7 @@ class StoreMediaRequest extends FormRequest
             'release_year' => ['required', 'integer', 'min:1950', 'max:2030'],
             'rating' => ['sometimes', 'numeric', 'min:0', 'max:10'],
             'synopsis' => ['nullable', 'string'],
-            'cover_image' => ['nullable', 'string', 'max:255'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -55,7 +55,9 @@ class StoreMediaRequest extends FormRequest
             'rating.numeric' => 'Rating harus berupa angka',
             'rating.min' => 'Rating minimal adalah 0',
             'rating.max' => 'Rating maksimal adalah 10',
-            'cover_image.max' => 'Path gambar sampul maksimal 255 karakter',
+            'cover_image.image' => 'File sampul harus berupa gambar yang valid',
+            'cover_image.mimes' => 'Format gambar sampul harus berupa jpg, jpeg, png, atau webp',
+            'cover_image.max' => 'Ukuran gambar sampul maksimal adalah 2MB (2048 KB)',
         ];
     }
 }
