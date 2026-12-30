@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Studio — FlipPlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/output.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+  <!-- Header & Navigation -->
+  <header class="border-b border-slate-800/60 bg-slate-950/90 backdrop-blur-md sticky top-0 z-50">
+    <nav class="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8" aria-label="Navigasi Utama">
+      <div class="flex items-center justify-between h-14 sm:h-16">
+        <a href="index.html" class="text-lg sm:text-xl font-bold tracking-tight text-white hover:text-indigo-400 transition-colors rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 shrink-0">
+          FlipPlay
+        </a>
+
+        <div class="hidden md:flex items-center gap-2">
+          <ul class="flex items-center gap-1 text-sm font-medium">
+            <li>
+              <a href="index.html" class="px-3 py-1.5 text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap">
+                Beranda
+              </a>
+            </li>
+            <li>
+              <a href="vibe-grid.html" class="px-3 py-1.5 text-indigo-400 hover:text-indigo-300 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap">
+                The Vibe Grid
+              </a>
+            </li>
+            <li data-nav-creator class="hidden">
+              <a href="creator-studio.html" aria-current="page" class="px-3 py-1.5 text-amber-300 bg-amber-500/15 border border-amber-500/30 font-semibold rounded-md transition-colors whitespace-nowrap">
+                Creator Studio
+              </a>
+            </li>
+          </ul>
+
+          <div data-nav-guest class="flex items-center gap-2 pl-2 border-l border-slate-800">
+            <a href="login.html" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap">Login</a>
+            <a href="register.html" class="px-3 py-1.5 rounded-md text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors whitespace-nowrap">Register</a>
+          </div>
+
+          <div data-nav-user class="hidden flex items-center gap-2 pl-2 border-l border-slate-800">
+            <span data-nav-username class="text-xs font-medium text-slate-200 max-w-[140px] truncate"></span>
+            <span data-nav-role class="px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
+            <button type="button" data-nav-logout class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white transition-colors cursor-pointer">
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu navigasi" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer">
+          <svg id="hamburger-icon-open" class="w-5 h-5 block" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+          <svg id="hamburger-icon-close" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 py-3 space-y-2">
+        <ul class="flex flex-col space-y-1 text-sm font-medium">
+          <li><a href="index.html" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md">Beranda</a></li>
+          <li><a href="vibe-grid.html" class="block px-3 py-2 text-indigo-400 hover:text-indigo-300 hover:bg-slate-800/70 rounded-md">The Vibe Grid</a></li>
+          <li data-nav-creator class="hidden"><a href="creator-studio.html" class="block px-3 py-2 text-amber-300 bg-amber-500/15 border border-amber-500/30 font-semibold rounded-md">Creator Studio</a></li>
+        </ul>
+        <div data-nav-guest class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+          <a href="login.html" class="flex-1 text-center px-3 py-2 rounded-md text-sm font-medium text-slate-200 bg-slate-800">Login</a>
+          <a href="register.html" class="flex-1 text-center px-3 py-2 rounded-md text-sm font-semibold bg-indigo-600 text-white">Register</a>
+        </div>
+        <div data-nav-user class="hidden flex items-center justify-between pt-2 border-t border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span data-nav-username class="text-xs font-medium text-slate-200"></span>
+            <span data-nav-role class="px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
+          </div>
+          <button type="button" data-nav-logout class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 text-slate-200 cursor-pointer">Logout</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Guard Loading Screen (Visible until /auth/me confirms role === 'creator') -->
+  <div id="guard-loading-screen" class="flex-1 flex flex-col items-center justify-center px-4 py-20 text-center space-y-3">
+    <div class="w-10 h-10 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin"></div>
+    <p class="text-sm text-slate-400">Memverifikasi hak akses Creator Studio...</p>
+  </div>
+
+  <!-- Main Creator Studio Workspace (Hidden until verified) -->
+  <main id="creator-studio-content" class="hidden flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+    <!-- Page Heading -->
+    <section class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-amber-400 rounded-full"></span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Creator Studio
+          </h1>
+          <span id="studio-total-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            0 Judul
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Kelola katalog media FlipPlay (Tambah, Edit, Hapus, &amp; Unggah Sampul Publik).
+        </p>
+      </div>
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-indigo-400 transition-colors">
+        <span aria-hidden="true">&larr;</span> Lihat Katalog Publik
+      </a>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="studio-toast" class="hidden" role="status" aria-live="polite"></div>
+
+    <!-- Layout Grid: Left Form (5 cols) + Right Catalog List (7 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Form Tambah / Edit Media -->
+      <section class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <h2 id="form-heading" class="text-base sm:text-lg font-bold text-white">
+            Tambah Media Baru
+          </h2>
+          <button
+            id="cancel-edit-btn"
+            type="button"
+            class="hidden px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+          >
+            Batal Edit
+          </button>
+        </div>
+
+        <div id="studio-form-error" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200" role="alert"></div>
+
+        <form id="media-form" class="space-y-3.5" novalidate>
+          <input type="hidden" id="media-id" name="id">
+
+          <div class="space-y-1">
+            <label for="title" class="block text-xs font-medium text-slate-300">Judul Media <span class="text-rose-400">*</span></label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              required
+              placeholder="Contoh: Violet Evergarden"
+              class="w-full px-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            >
+            <p id="error-title" data-field-error class="hidden text-xs text-rose-400"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="type" class="block text-xs font-medium text-slate-300">Jenis Media <span class="text-rose-400">*</span></label>
+              <select
+                id="type"
+                name="type"
+                required
+                class="w-full px-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value="Anime">Anime</option>
+                <option value="Drama">Drama</option>
+                <option value="Manga">Manga</option>
+                <option value="Light Novel">Light Novel</option>
+              </select>
+              <p id="error-type" data-field-error class="hidden text-xs text-rose-400"></p>
+            </div>
+
+            <div class="space-y-1">
+              <label for="release_year" class="block text-xs font-medium text-slate-300">Tahun Rilis <span class="text-rose-400">*</span></label>
+              <input
+                id="release_year"
+                name="release_year"
+                type="number"
+                min="1950"
+                max="2030"
+                required
+                placeholder="2024"
+                class="w-full px-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              >
+              <p id="error-release_year" data-field-error class="hidden text-xs text-rose-400"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 space-y-1">
+              <label for="genre" class="block text-xs font-medium text-slate-300">Genre <span class="text-rose-400">*</span></label>
+              <input
+                id="genre"
+                name="genre"
+                type="text"
+                required
+                placeholder="Drama, Fantasy"
+                class="w-full px-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              >
+              <p id="error-genre" data-field-error class="hidden text-xs text-rose-400"></p>
+            </div>
+
+            <div class="space-y-1">
+              <label for="rating" class="block text-xs font-medium text-slate-300">Rating (0–10)</label>
+              <input
+                id="rating"
+                name="rating"
+                type="number"
+                step="0.1"
+                min="0"
+                max="10"
+                placeholder="8.9"
+                class="w-full px-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              >
+              <p id="error-rating" data-field-error class="hidden text-xs text-rose-400"></p>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="synopsis" class="block text-xs font-medium text-slate-300">Sinopsis</label>
+            <textarea
+              id="synopsis"
+              name="synopsis"
+              rows="3"
+              placeholder="Ringkasan cerita singkat..."
+              class="w-full px-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            ></textarea>
+            <p id="error-synopsis" data-field-error class="hidden text-xs text-rose-400"></p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="cover_image" class="block text-xs font-medium text-slate-300">Gambar Sampul (Cover Image)</label>
+            <input
+              id="cover_image"
+              name="cover_image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600/20 file:text-indigo-300 hover:file:bg-indigo-600/30 bg-slate-950/80 border border-slate-800 rounded-xl cursor-pointer"
+            >
+            <p id="cover-hint" class="text-[11px] text-slate-500">Format: JPG, JPEG, PNG, WEBP. Maksimal 2MB.</p>
+            <p id="error-cover_image" data-field-error class="hidden text-xs text-rose-400"></p>
+
+            <div id="cover-preview-wrapper" class="hidden pt-1">
+              <img id="cover-preview-img" src="" alt="Preview Cover" class="w-24 h-32 object-cover rounded-lg border border-slate-700 bg-slate-950">
+            </div>
+          </div>
+
+          <button
+            id="studio-submit-btn"
+            type="submit"
+            class="w-full px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl transition-colors shadow-lg shadow-indigo-600/25 cursor-pointer"
+          >
+            Simpan Media
+          </button>
+        </form>
+      </section>
+
+      <!-- Daftar Media Creator Studio -->
+      <section class="lg:col-span-7 space-y-4">
+        <!-- Search & Filter Bar -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3">
+          <div class="flex-1">
+            <label for="studio-search" class="sr-only">Cari media di Creator Studio</label>
+            <input
+              id="studio-search"
+              type="text"
+              placeholder="Cari judul media di studio..."
+              class="w-full px-3.5 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            >
+          </div>
+          <div>
+            <label for="studio-type-filter" class="sr-only">Filter kategori media</label>
+            <select
+              id="studio-type-filter"
+              class="w-full sm:w-40 px-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500"
+            >
+              <option value="">Semua Tipe</option>
+              <option value="Anime">Anime</option>
+              <option value="Drama">Drama</option>
+              <option value="Manga">Manga</option>
+              <option value="Light Novel">Light Novel</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="studio-loading" class="space-y-3" aria-busy="true">
+          <div class="h-28 rounded-xl bg-slate-900/60 border border-slate-800 animate-pulse"></div>
+          <div class="h-28 rounded-xl bg-slate-900/60 border border-slate-800 animate-pulse"></div>
+          <div class="h-28 rounded-xl bg-slate-900/60 border border-slate-800 animate-pulse"></div>
+        </div>
+
+        <!-- Error State -->
+        <div id="studio-error" class="hidden bg-slate-900/80 border border-rose-500/30 rounded-2xl p-6 text-center space-y-3">
+          <p id="studio-error-message" class="text-sm text-rose-300"></p>
+          <button id="studio-retry-btn" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg cursor-pointer">
+            Coba Lagi
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="studio-empty" class="hidden bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+          <p class="text-sm font-semibold text-white">Belum ada media yang ditemukan</p>
+          <p class="text-xs text-slate-400">Tambahkan media baru melalui formulir di samping atau ubah kata kunci pencarian.</p>
+        </div>
+
+        <!-- Media Items List -->
+        <div id="studio-media-list" class="hidden space-y-3" aria-live="polite"></div>
+
+        <!-- Pagination Controls -->
+        <div id="studio-pagination" class="hidden flex items-center justify-between pt-2 text-xs text-slate-400">
+          <button id="studio-prev-page" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 cursor-pointer">
+            &larr; Sebelumnya
+          </button>
+          <span id="studio-page-indicator" class="font-medium text-slate-300">Halaman 1</span>
+          <button id="studio-next-page" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 cursor-pointer">
+            Berikutnya &rarr;
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-6 px-4 text-center text-xs text-slate-500">
+    &copy; 2026 FlipPlay. Seluruh hak cipta dilindungi.
+  </footer>
+
+  <script src="./src/js/config.js"></script>
+  <script src="./src/js/api.js"></script>
+  <script src="./src/js/creator.js"></script>
+</body>
+</html>

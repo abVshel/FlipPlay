@@ -29,7 +29,7 @@
               </a>
             </li>
             <li>
-              <a href="#content" class="px-3 py-1.5 text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 whitespace-nowrap">
+              <a href="#api-catalog" class="px-3 py-1.5 text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 whitespace-nowrap">
                 Koleksi
               </a>
             </li>
@@ -39,17 +39,34 @@
                 <span>The Vibe Grid</span>
               </a>
             </li>
+            <li data-nav-creator class="hidden">
+              <a href="creator-studio.html" class="px-3 py-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 whitespace-nowrap">
+                Creator Studio
+              </a>
+            </li>
             <li>
               <a href="#contact" class="px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 whitespace-nowrap">
                 Kontak
               </a>
             </li>
           </ul>
-          <a href="vibe-grid.html" aria-label="Cari konten di TVG" title="Cari konten di The Vibe Grid" class="p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-            </svg>
-          </a>
+
+          <div data-nav-guest class="flex items-center gap-1.5 pl-2 border-l border-slate-800">
+            <a href="login.html" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap">
+              Login
+            </a>
+            <a href="register.html" class="px-3 py-1.5 rounded-md text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors whitespace-nowrap">
+              Register
+            </a>
+          </div>
+
+          <div data-nav-user class="hidden flex items-center gap-2 pl-2 border-l border-slate-800">
+            <span data-nav-username class="text-xs font-medium text-slate-200 max-w-[120px] truncate"></span>
+            <span data-nav-role class="px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
+            <button type="button" data-nav-logout class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap">
+              Logout
+            </button>
+          </div>
         </div>
 
         <!-- Mobile Action Buttons (Visible < 768px): Search Icon + Hamburger -->
@@ -80,7 +97,7 @@
       </div>
 
       <!-- Mobile Dropdown Menu -->
-      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 py-3 space-y-1">
+      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 py-3 space-y-2">
         <ul class="flex flex-col space-y-1 text-sm font-medium">
           <li>
             <a href="#hero" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
@@ -88,7 +105,7 @@
             </a>
           </li>
           <li>
-            <a href="#content" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
+            <a href="#api-catalog" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
               Koleksi
             </a>
           </li>
@@ -98,12 +115,36 @@
               <span>TVG</span>
             </a>
           </li>
+          <li data-nav-creator class="hidden">
+            <a href="creator-studio.html" class="block px-3 py-2 text-amber-300 hover:text-amber-200 hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
+              Creator Studio
+            </a>
+          </li>
           <li>
             <a href="#contact" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
               Kontak
             </a>
           </li>
         </ul>
+
+        <div data-nav-guest class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+          <a href="login.html" class="flex-1 text-center px-3 py-2 rounded-md text-sm font-medium text-slate-200 bg-slate-800">
+            Login
+          </a>
+          <a href="register.html" class="flex-1 text-center px-3 py-2 rounded-md text-sm font-semibold bg-indigo-600 text-white">
+            Register
+          </a>
+        </div>
+
+        <div data-nav-user class="hidden flex items-center justify-between pt-2 border-t border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span data-nav-username class="text-xs font-medium text-slate-200"></span>
+            <span data-nav-role class="px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
+          </div>
+          <button type="button" data-nav-logout class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 text-slate-200 cursor-pointer">
+            Logout
+          </button>
+        </div>
       </div>
     </nav>
   </header>
@@ -161,7 +202,110 @@
 
     <!-- Content Showcase Section -->
     <section id="content" class="pt-2 sm:pt-4 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-12 sm:space-y-14">
-      <!-- Catatan: Nilai rating pada kartu katalog merupakan data demonstrasi kurasi untuk keperluan praktikum akademik -->
+
+      <!-- Section 0: Katalog Live FlipPlay (Integrasi Backend Laravel API) -->
+      <section id="api-catalog" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-5 bg-indigo-500 rounded-full shrink-0"></span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Katalog Live FlipPlay</h2>
+              <p id="api-catalog-summary" class="text-xs text-slate-400">Menghubungkan ke FlipPlay REST API...</p>
+            </div>
+          </div>
+
+          <div id="user-collection-banner" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-xs text-indigo-200 self-start sm:self-auto">
+            <span>Koleksi Pribadi:</span>
+            <strong id="user-collection-count" class="text-white">0</strong>
+            <span>judul</span>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="relative">
+            <label for="catalog-search-input" class="sr-only">Cari judul di katalog API FlipPlay</label>
+            <input
+              id="catalog-search-input"
+              type="text"
+              placeholder="Cari judul anime, drama, manga, atau light novel (misal: Frieren)..."
+              class="w-full pl-4 pr-10 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            >
+            <button
+              id="catalog-clear-search"
+              type="button"
+              aria-label="Hapus pencarian"
+              class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white cursor-pointer"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="group" aria-label="Filter Tipe Media">
+            <button type="button" data-catalog-type="" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-indigo-600 text-white border-indigo-500">
+              Semua
+            </button>
+            <button type="button" data-catalog-type="Anime" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
+              Anime
+            </button>
+            <button type="button" data-catalog-type="Drama" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
+              Drama
+            </button>
+            <button type="button" data-catalog-type="Manga" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
+              Manga
+            </button>
+            <button type="button" data-catalog-type="Light Novel" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
+              Light Novel
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Toast -->
+        <div id="catalog-toast" class="hidden" role="status" aria-live="polite"></div>
+
+        <!-- Loading Skeleton State -->
+        <div id="api-catalog-loading" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5" aria-busy="true">
+          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-3/4"></div><div class="h-3 bg-slate-800/60 rounded w-full"></div></div>
+          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-4/5"></div><div class="h-3 bg-slate-800/60 rounded w-2/3"></div></div>
+          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-2/3"></div><div class="h-3 bg-slate-800/60 rounded w-full"></div></div>
+          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-3/4"></div><div class="h-3 bg-slate-800/60 rounded w-1/2"></div></div>
+          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-5/6"></div><div class="h-3 bg-slate-800/60 rounded w-2/3"></div></div>
+        </div>
+
+        <!-- Error State -->
+        <div id="api-catalog-error" class="hidden bg-slate-900/80 border border-rose-500/30 rounded-2xl p-6 text-center max-w-xl mx-auto space-y-3">
+          <h3 class="text-base font-bold text-white">Gagal Memuat Katalog dari Backend API</h3>
+          <p id="api-catalog-error-message" class="text-xs sm:text-sm text-rose-300 leading-relaxed"></p>
+          <button id="api-catalog-retry-btn" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold rounded-lg cursor-pointer">
+            Muat Ulang
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="api-catalog-empty" class="hidden bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center max-w-md mx-auto space-y-3">
+          <p class="text-sm font-semibold text-white">Tidak Ada Judul yang Cocok</p>
+          <p class="text-xs text-slate-400">Coba ubah kata kunci pencarian atau pilih kategori media lain.</p>
+          <button id="api-catalog-reset-btn" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg cursor-pointer">
+            Reset Filter
+          </button>
+        </div>
+
+        <!-- Dynamic API Cards Grid -->
+        <div id="api-catalog-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5" aria-live="polite"></div>
+
+        <!-- Pagination Controls -->
+        <div id="api-catalog-pagination" class="hidden flex items-center justify-between pt-2 text-xs text-slate-400">
+          <button id="catalog-prev-page" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 cursor-pointer">
+            &larr; Sebelumnya
+          </button>
+          <span id="catalog-page-indicator" class="font-medium text-slate-300">Halaman 1</span>
+          <button id="catalog-next-page" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 cursor-pointer">
+            Berikutnya &rarr;
+          </button>
+        </div>
+      </section>
+
+      <!-- Catatan: Nilai rating pada kartu katalog di bawah merupakan data kurasi statis -->
 
       <!-- Section 1: Lagi Tren Sekarang -->
       <section id="trending" class="space-y-6">
@@ -684,58 +828,10 @@
     <p>&copy; 2026 FlipPlay. Seluruh hak cipta dilindungi.</p>
   </footer>
 
-  <!-- Mobile Navigation Controller -->
-  <script>
-    (function () {
-      const btn = document.getElementById('mobile-menu-btn');
-      const menu = document.getElementById('mobile-menu');
-      const iconOpen = document.getElementById('hamburger-icon-open');
-      const iconClose = document.getElementById('hamburger-icon-close');
-
-      if (btn && menu) {
-        btn.addEventListener('click', function () {
-          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-          const newState = !isExpanded;
-          btn.setAttribute('aria-expanded', String(newState));
-
-          if (newState) {
-            menu.classList.remove('hidden');
-            if (iconOpen) iconOpen.classList.add('hidden');
-            if (iconClose) iconClose.classList.remove('hidden');
-            btn.setAttribute('aria-label', 'Tutup menu navigasi');
-          } else {
-            menu.classList.add('hidden');
-            if (iconOpen) iconOpen.classList.remove('hidden');
-            if (iconClose) iconClose.classList.add('hidden');
-            btn.setAttribute('aria-label', 'Buka menu navigasi');
-          }
-        });
-
-        // Menutup menu jika tautan navigasi diklik
-        menu.querySelectorAll('a').forEach(function (link) {
-          link.addEventListener('click', function () {
-            menu.classList.add('hidden');
-            btn.setAttribute('aria-expanded', 'false');
-            btn.setAttribute('aria-label', 'Buka menu navigasi');
-            if (iconOpen) iconOpen.classList.remove('hidden');
-            if (iconClose) iconClose.classList.add('hidden');
-          });
-        });
-
-        // Menutup menu jika menekan tombol Escape
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
-            menu.classList.add('hidden');
-            btn.setAttribute('aria-expanded', 'false');
-            btn.setAttribute('aria-label', 'Buka menu navigasi');
-            if (iconOpen) iconOpen.classList.remove('hidden');
-            if (iconClose) iconClose.classList.add('hidden');
-            btn.focus();
-          }
-        });
-      }
-    })();
-  </script>
+  <!-- Frontend API & Home Integration Scripts -->
+  <script src="./src/js/config.js"></script>
+  <script src="./src/js/api.js"></script>
+  <script src="./src/js/home.js"></script>
 
 </body>
 </html>
