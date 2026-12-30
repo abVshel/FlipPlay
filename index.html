@@ -3,145 +3,115 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlipPlay - Streaming &amp; Digital Reading</title>
+  <title>FlipPlay — Streaming &amp; Digital Reading</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/output.css">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body class="bg-[#0B0B0D] text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-[#E50914] selection:text-white overflow-x-hidden">
 
-  <!-- Header & Navigation -->
-  <header class="border-b border-slate-800/60 bg-slate-950/90 backdrop-blur-md sticky top-0 z-50">
-    <nav class="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8" aria-label="Navigasi Utama">
-      <div class="flex items-center justify-between h-14 sm:h-16">
+  <!-- Sticky Navbar (Transparent on Hero -> Dark on Scroll) -->
+  <header id="main-header" data-sticky-transparent="true" class="fixed top-0 inset-x-0 z-50 border-b border-transparent bg-gradient-to-b from-[#0B0B0D]/90 to-transparent transition-colors duration-300">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Navigasi Utama">
+      <div class="flex items-center justify-between h-16">
         <!-- Logo -->
-        <a href="#hero" class="text-lg sm:text-xl font-bold tracking-tight text-white hover:text-indigo-400 transition-colors rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 shrink-0">
-          FlipPlay
+        <a href="#hero" class="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] rounded">
+          <img src="./assets/svg/logo-flipplay.svg" alt="FlipPlay" class="h-7 sm:h-8 w-auto">
         </a>
 
-        <!-- Desktop Navigation Links (Visible >= 768px) -->
-        <div class="hidden md:flex items-center gap-1 sm:gap-2">
-          <ul class="flex items-center gap-1 sm:gap-2 text-sm font-medium">
-            <li>
-              <a href="#hero" class="px-3 py-1.5 text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 whitespace-nowrap">
-                Beranda
-              </a>
-            </li>
-            <li>
-              <a href="#api-catalog" class="px-3 py-1.5 text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 whitespace-nowrap">
-                Koleksi
-              </a>
-            </li>
-            <li>
-              <a href="vibe-grid.html" title="The Vibe Grid" aria-label="The Vibe Grid" class="px-3 py-1.5 text-sm font-medium text-indigo-400 hover:text-indigo-300 rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 flex items-center gap-1.5 whitespace-nowrap">
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" aria-hidden="true"></span>
-                <span>The Vibe Grid</span>
-              </a>
-            </li>
-            <li data-nav-creator class="hidden">
-              <a href="creator-studio.html" class="px-3 py-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 whitespace-nowrap">
-                Creator Studio
-              </a>
-            </li>
-            <li>
-              <a href="#contact" class="px-3 py-1.5 text-sm font-medium text-slate-300 hover:text-white rounded-md hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 whitespace-nowrap">
-                Kontak
-              </a>
-            </li>
-          </ul>
-
-          <div data-nav-guest class="flex items-center gap-1.5 pl-2 border-l border-slate-800">
-            <a href="login.html" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap">
-              Login
-            </a>
-            <a href="register.html" class="px-3 py-1.5 rounded-md text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors whitespace-nowrap">
-              Register
-            </a>
-          </div>
-
-          <div data-nav-user class="hidden flex items-center gap-2 pl-2 border-l border-slate-800">
-            <span data-nav-username class="text-xs font-medium text-slate-200 max-w-[120px] truncate"></span>
-            <span data-nav-role class="px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
-            <button type="button" data-nav-logout class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap">
-              Logout
-            </button>
-          </div>
-        </div>
-
-        <!-- Mobile Action Buttons (Visible < 768px): Search Icon + Hamburger -->
-        <div class="flex md:hidden items-center gap-1">
-          <a href="vibe-grid.html" aria-label="Cari konten di TVG" title="Cari konten di TVG" class="p-2 text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-            </svg>
-          </a>
-          <button 
-            id="mobile-menu-btn" 
-            type="button" 
-            aria-expanded="false" 
-            aria-controls="mobile-menu" 
-            aria-label="Buka menu navigasi"
-            class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition-colors cursor-pointer"
-          >
-            <!-- Icon hamburger (when closed) -->
-            <svg id="hamburger-icon-open" class="w-5 h-5 block" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-            </svg>
-            <!-- Icon close (when open) -->
-            <svg id="hamburger-icon-close" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Dropdown Menu -->
-      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 py-3 space-y-2">
-        <ul class="flex flex-col space-y-1 text-sm font-medium">
+        <!-- Desktop Center Nav Links -->
+        <ul class="hidden md:flex items-center gap-6 text-sm font-medium">
           <li>
-            <a href="#hero" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
-              Beranda
-            </a>
+            <a href="#hero" class="text-white hover:text-[#FF1A25] transition-colors">Home</a>
           </li>
           <li>
-            <a href="#api-catalog" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
-              Koleksi
-            </a>
+            <a href="#api-catalog" data-nav-filter="Anime" class="text-zinc-300 hover:text-white transition-colors">Movies</a>
           </li>
           <li>
-            <a href="vibe-grid.html" title="The Vibe Grid" aria-label="The Vibe Grid (TVG)" class="flex items-center gap-2 px-3 py-2 text-indigo-400 hover:text-indigo-300 hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" aria-hidden="true"></span>
-              <span>TVG</span>
-            </a>
+            <a href="#api-catalog" data-nav-filter="Drama" class="text-zinc-300 hover:text-white transition-colors">Series</a>
+          </li>
+          <li>
+            <a href="#api-catalog" data-nav-filter="" class="text-zinc-300 hover:text-white transition-colors">Koleksi</a>
           </li>
           <li data-nav-creator class="hidden">
-            <a href="creator-studio.html" class="block px-3 py-2 text-amber-300 hover:text-amber-200 hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
-              Creator Studio
-            </a>
-          </li>
-          <li>
-            <a href="#contact" class="block px-3 py-2 text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-md transition-colors whitespace-nowrap">
-              Kontak
+            <a href="creator-studio.html" class="inline-flex items-center gap-1.5 text-[#FF4D56] hover:text-white font-semibold transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 7.5h17.25m-17.25 0A1.125 1.125 0 012.25 6.375v-1.5c0-.621.504-1.125 1.125-1.125h17.25c.621 0 1.125.504 1.125 1.125v1.5a1.125 1.125 0 01-1.125 1.125m-17.25 0v10.125c0 .621.504 1.125 1.125 1.125h15c.621 0 1.125-.504 1.125-1.125V7.5"/>
+              </svg>
+              <span>Creator Studio</span>
             </a>
           </li>
         </ul>
 
-        <div data-nav-guest class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
-          <a href="login.html" class="flex-1 text-center px-3 py-2 rounded-md text-sm font-medium text-slate-200 bg-slate-800">
-            Login
-          </a>
-          <a href="register.html" class="flex-1 text-center px-3 py-2 rounded-md text-sm font-semibold bg-indigo-600 text-white">
-            Register
-          </a>
+        <!-- Desktop Right Controls -->
+        <div class="hidden md:flex items-center gap-3">
+          <button id="nav-search-btn" type="button" aria-label="Cari tayangan" class="p-2 text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-full transition-colors cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0011 11z"/>
+            </svg>
+          </button>
+
+          <div data-nav-guest class="flex items-center gap-2">
+            <a href="login.html" class="px-4 py-1.5 rounded-full text-xs font-medium text-zinc-200 hover:text-white border border-white/15 hover:border-white/30 transition-colors">
+              Login
+            </a>
+            <a href="register.html" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#E50914] hover:bg-[#FF1A25] text-white transition-colors">
+              Register
+            </a>
+          </div>
+
+          <div data-nav-user class="hidden flex items-center gap-2.5 pl-2 border-l border-white/10">
+            <span class="w-7 h-7 rounded-full bg-[#141417] border border-white/10 inline-flex items-center justify-center text-zinc-300" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+              </svg>
+            </span>
+            <span data-nav-username class="text-xs font-medium text-zinc-100 max-w-[110px] truncate"></span>
+            <span data-nav-role class="px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
+            <button type="button" data-nav-logout aria-label="Logout" title="Logout" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-[#E50914] text-zinc-200 hover:text-white border border-white/[0.08] hover:border-[#E50914] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+              </svg>
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
 
-        <div data-nav-user class="hidden flex items-center justify-between pt-2 border-t border-slate-800/80">
-          <div class="flex items-center gap-2">
-            <span data-nav-username class="text-xs font-medium text-slate-200"></span>
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Buka menu navigasi" class="md:hidden p-2 rounded-lg text-zinc-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+          <svg id="hamburger-icon-open" class="w-5 h-5 block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+          </svg>
+          <svg id="hamburger-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden md:hidden bg-[#141417] border border-white/[0.08] rounded-2xl p-4 mb-3 space-y-3 shadow-2xl">
+        <ul class="flex flex-col space-y-1 text-sm font-medium">
+          <li><a href="#hero" class="block px-3 py-2 text-white hover:bg-white/[0.06] rounded-lg">Home</a></li>
+          <li><a href="#api-catalog" data-nav-filter="Anime" class="block px-3 py-2 text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-lg">Movies</a></li>
+          <li><a href="#api-catalog" data-nav-filter="Drama" class="block px-3 py-2 text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-lg">Series</a></li>
+          <li><a href="#api-catalog" data-nav-filter="" class="block px-3 py-2 text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-lg">Koleksi</a></li>
+          <li data-nav-creator class="hidden">
+            <a href="creator-studio.html" class="block px-3 py-2 text-[#FF4D56] font-semibold hover:bg-white/[0.06] rounded-lg">Creator Studio</a>
+          </li>
+        </ul>
+
+        <div data-nav-guest class="flex items-center gap-2 pt-3 border-t border-white/[0.08]">
+          <a href="login.html" class="flex-1 text-center px-4 py-2 rounded-full text-xs font-medium text-zinc-200 border border-white/15">Login</a>
+          <a href="register.html" class="flex-1 text-center px-4 py-2 rounded-full text-xs font-semibold bg-[#E50914] text-white">Register</a>
+        </div>
+
+        <div data-nav-user class="hidden flex items-center justify-between pt-3 border-t border-white/[0.08]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span data-nav-username class="text-xs font-medium text-zinc-100 truncate"></span>
             <span data-nav-role class="px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
           </div>
-          <button type="button" data-nav-logout class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 text-slate-200 cursor-pointer">
+          <button type="button" data-nav-logout class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.08] text-zinc-100 cursor-pointer">
             Logout
           </button>
         </div>
@@ -149,689 +119,391 @@
     </nav>
   </header>
 
-  <!-- Main Content -->
-  <main>
-    <h1 class="sr-only">FlipPlay - Platform Hiburan Streaming dan Membaca Digital</h1>
+  <main class="flex-1">
+    <h1 class="sr-only">FlipPlay</h1>
 
-    <!-- Hero Section: Full-Width Cinematic Streaming Hero -->
-    <section id="hero" class="relative w-full bg-slate-950 overflow-hidden" aria-label="Karya Unggulan FlipPlay">
-      <!-- Full-Width Background Artwork with Layered Cinematic Gradients -->
-      <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <img src="assets/images/anime-cover.png" alt="" class="w-full h-full object-cover object-[center_25%] md:object-[right_center] lg:object-[68%_25%] opacity-45 sm:opacity-55 lg:opacity-65" tabindex="-1">
-        <!-- Layer 1: Left-to-right horizontal dark gradient ensuring text readability on the left -->
-        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 sm:via-slate-950/80 md:via-slate-950/70 to-transparent"></div>
-        <!-- Layer 2: Bottom vertical fade seamlessly blending into the catalog background -->
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
-        <!-- Layer 3: Top soft shadow from navbar -->
-        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-transparent to-transparent"></div>
+    <!-- Full-Bleed Cinematic Hero Banner -->
+    <section id="hero" class="relative w-full min-h-[78vh] sm:min-h-[82vh] flex items-end pb-14 sm:pb-20 pt-28 bg-[#0B0B0D] overflow-hidden">
+      <div class="absolute inset-0 z-0" aria-hidden="true">
+        <img
+          src="./assets/images/anime-cover.png"
+          alt=""
+          class="w-full h-full object-cover object-[center_22%] sm:object-[68%_24%] opacity-65"
+          onerror="this.onerror=null; this.src='./assets/svg/bg-pattern.svg';"
+        >
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0B0B0D] via-[#0B0B0D]/80 sm:via-[#0B0B0D]/60 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/45 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0B0B0D]/70 via-transparent to-transparent"></div>
       </div>
 
-      <!-- Hero Slide Content: Left-Aligned within Page Container -->
-      <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-28 min-h-[440px] sm:min-h-[500px] lg:min-h-[560px] flex items-center" data-hero-slide="1">
-        <div class="max-w-xl lg:max-w-2xl text-left space-y-3.5 sm:space-y-4">
-          <!-- Category & Rating Badges -->
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              Anime
+      <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-xl space-y-4">
+          <!-- Meta: Star Rating, Year, Genre -->
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-zinc-300 font-medium">
+            <span class="inline-flex items-center gap-1.5 text-white font-semibold">
+              <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/>
+              </svg>
+              <span>8.8</span>
             </span>
-            <span class="text-xs text-slate-300 font-medium flex items-center gap-1">
-              <span class="text-amber-400" aria-hidden="true">&#9733;</span> 8.8/10
-            </span>
+            <span class="text-zinc-500">&bull;</span>
+            <span>2016</span>
+            <span class="text-zinc-500">&bull;</span>
+            <span>Anime · Romance · Fantasy</span>
           </div>
 
-          <!-- Featured Title -->
-          <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+          <!-- Big Hero Title -->
+          <h2 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.05]">
             Your Name
           </h2>
 
-          <!-- Description -->
-          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg line-clamp-3 sm:line-clamp-none">
-            Dua remaja bertukar tubuh secara misterius dan mencari satu sama lain sebelum bencana komet jatuh.
+          <!-- Concise 2-Line Synopsis -->
+          <p class="text-sm sm:text-base text-zinc-300 leading-relaxed line-clamp-2 max-w-lg">
+            Dua remaja bertukar tubuh secara misterius dan berusaha menemukan satu sama lain sebelum bencana komet jatuh.
           </p>
 
-          <!-- CTA Button -->
-          <div class="pt-2 sm:pt-3 flex items-center gap-3">
-            <a href="#card-your-name" class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 shadow-lg shadow-indigo-600/30">
-              Lihat Detail
-              <span aria-hidden="true">&rarr;</span>
+          <!-- Primary Pill CTAs -->
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a href="#api-catalog" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#E50914] hover:bg-[#FF1A25] text-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B0D]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 5.25v13.5L18.5 12 7 5.25z"/>
+              </svg>
+              <span>WATCH</span>
+            </a>
+            <a href="#api-catalog" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs sm:text-sm font-semibold tracking-wider uppercase border border-white/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>ADD LIST</span>
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Content Showcase Section -->
-    <section id="content" class="pt-2 sm:pt-4 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-12 sm:space-y-14">
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 pb-20">
 
-      <!-- Section 0: Katalog Live FlipPlay (Integrasi Backend Laravel API) -->
-      <section id="api-catalog" class="space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-3">
+      <!-- Section 1: Trends Now (Horizontal Carousel) -->
+      <section id="trends" class="space-y-5 pt-4">
+        <div class="flex items-center justify-between border-b border-white/[0.06] pb-3">
           <div class="flex items-center gap-2.5">
-            <span class="w-1.5 h-5 bg-indigo-500 rounded-full shrink-0"></span>
+            <svg class="w-5 h-5 text-[#E50914]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+            </svg>
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Trends Now</h2>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#E50914]" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <!-- Genre Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Filter Genre Trends">
+          <button type="button" data-trend-genre="all" aria-pressed="true" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#E50914] text-white border border-[#E50914] shrink-0">Semua</button>
+          <button type="button" data-trend-genre="action" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white shrink-0">Action</button>
+          <button type="button" data-trend-genre="romance" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white shrink-0">Romance</button>
+          <button type="button" data-trend-genre="fantasy" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white shrink-0">Fantasy</button>
+          <button type="button" data-trend-genre="drama" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white shrink-0">Drama</button>
+          <button type="button" data-trend-genre="thriller" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white shrink-0">Thriller</button>
+          <button type="button" data-trend-genre="adventure" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white shrink-0">Adventure</button>
+        </div>
+
+        <!-- Horizontal Poster Carousel with Left/Right SVG Arrows -->
+        <div class="relative group/carousel">
+          <button
+            id="trends-prev"
+            type="button"
+            aria-label="Geser ke kiri"
+            class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0B0B0D]/85 hover:bg-[#E50914] text-white border border-white/10 hover:border-[#E50914] absolute left-2 top-[40%] -translate-y-1/2 z-20 transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+            </svg>
+          </button>
+
+          <div id="trends-track" class="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth pb-1">
+            <!-- Poster 1 -->
+            <a href="#api-catalog" data-card-genres="romance fantasy drama" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/anime-cover.png" alt="Your Name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">Your Name</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2016</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  8.8
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 2 -->
+            <a href="#api-catalog" data-card-genres="romance drama" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/drama-poster.png" alt="Crash Landing on You" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">Crash Landing on You</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2019</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  9.0
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 3 -->
+            <a href="#api-catalog" data-card-genres="action adventure fantasy" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/manga-cover.jpg" alt="One Piece" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">One Piece</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>1999</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  9.2
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 4 -->
+            <a href="#api-catalog" data-card-genres="fantasy adventure" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/anime-spirited-away.png" alt="Spirited Away" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">Spirited Away</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2001</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  8.8
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 5 -->
+            <a href="#api-catalog" data-card-genres="thriller drama" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/drama-the-glory.jpg" alt="The Glory" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">The Glory</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2022</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  8.9
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 6 -->
+            <a href="#api-catalog" data-card-genres="drama romance" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/anime-silent-voice.jpg" alt="A Silent Voice" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">A Silent Voice</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2016</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  8.9
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 7 -->
+            <a href="#api-catalog" data-card-genres="action thriller fantasy" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/manga-aot.jpg" alt="Attack on Titan" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">Attack on Titan</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2013</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  8.5
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 8 -->
+            <a href="#api-catalog" data-card-genres="fantasy romance drama" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/drama-goblin.jpg" alt="Goblin" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">Goblin</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2016</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  8.8
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 9 -->
+            <a href="#api-catalog" data-card-genres="action adventure fantasy" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/manga-fma.jpg" alt="Fullmetal Alchemist" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">Fullmetal Alchemist</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2009</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  9.0
+                </span>
+              </div>
+            </a>
+
+            <!-- Poster 10 -->
+            <a href="#api-catalog" data-card-genres="action thriller drama" class="group w-36 sm:w-44 shrink-0 flex flex-col">
+              <div class="aspect-[2/3] w-full rounded-lg overflow-hidden bg-[#141417] border border-white/[0.06] mb-2">
+                <img src="./assets/images/drama-vincenzo.jpg" alt="Vincenzo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+              </div>
+              <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors">Vincenzo</h3>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+                <span>2021</span>
+                <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>
+                  8.9
+                </span>
+              </div>
+            </a>
+          </div>
+
+          <button
+            id="trends-next"
+            type="button"
+            aria-label="Geser ke kanan"
+            class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#0B0B0D]/85 hover:bg-[#E50914] text-white border border-white/10 hover:border-[#E50914] absolute right-2 top-[40%] -translate-y-1/2 z-20 transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2: Main Catalog (#api-catalog) -->
+      <section id="api-catalog" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-[#E50914]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h1.5C5.496 19.5 6 18.996 6 18.375m-3.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-1.5A1.125 1.125 0 0118 18.375M20.625 4.5H3.375m17.25 0c.621 0 1.125.504 1.125 1.125M20.625 4.5h-1.5C18.504 4.5 18 5.004 18 5.625m3.75 0v1.5c0 .621-.504 1.125-1.125 1.125M3.375 4.5c-.621 0-1.125.504-1.125 1.125M3.375 4.5h1.5C5.496 4.5 6 5.004 6 5.625m-3.75 0v1.5c0 .621.504 1.125 1.125 1.125m0 0h1.5m-1.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m1.5-3.75C5.496 8.25 6 7.746 6 7.125v-1.5M4.875 8.25C5.496 8.25 6 8.754 6 9.375v1.5m0-5.25v5.25m0-5.25C6 5.004 6.504 4.5 7.125 4.5h9.75c.621 0 1.125.504 1.125 1.125m1.125 2.625h1.5m-1.5 0A1.125 1.125 0 0118 7.125v-1.5m1.125 2.625c-.621 0-1.125.504-1.125 1.125v1.5m2.625-2.625c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125M18 5.625v5.25M7.125 12h9.75m-9.75 0A1.125 1.125 0 016 10.875M7.125 12C6.504 12 6 12.504 6 13.125m0-2.25C6 11.496 5.496 12 4.875 12M18 10.875c0 .621-.504 1.125-1.125 1.125M18 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m-12 5.25v-5.25m0 5.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125m-12 0v-1.5c0-.621-.504-1.125-1.125-1.125M18 18.375v-5.25m0 5.25v-1.5c0-.621.504-1.125 1.125-1.125M18 13.125v1.5c0 .621.504 1.125 1.125 1.125M18 13.125c0-.621.504-1.125 1.125-1.125M6 13.125v1.5c0 .621-.504 1.125-1.125 1.125M6 13.125C6 12.504 5.496 12 4.875 12m-1.5 0h1.5m-1.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M19.125 12h1.5m0 0c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h1.5m14.25 0h1.5"/>
+            </svg>
             <div>
-              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Katalog Live FlipPlay</h2>
-              <p id="api-catalog-summary" class="text-xs text-slate-400">Menghubungkan ke FlipPlay REST API...</p>
+              <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Katalog</h2>
+              <p id="api-catalog-summary" class="text-xs text-zinc-400">Memuat...</p>
             </div>
           </div>
 
-          <div id="user-collection-banner" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-xs text-indigo-200 self-start sm:self-auto">
-            <span>Koleksi Pribadi:</span>
-            <strong id="user-collection-count" class="text-white">0</strong>
-            <span>judul</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Logged-in Collection Counter -->
+            <div id="user-collection-banner" class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141417] border border-white/[0.08] text-xs text-zinc-300">
+              <svg class="w-3.5 h-3.5 text-[#E50914]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6.32 2.577a49.255 49.255 0 0111.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 01-1.085.67L12 18.089l-7.165 3.583A.75.75 0 013.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93z"/>
+              </svg>
+              <span>Koleksi: <strong id="user-collection-count" class="text-white">0</strong></span>
+            </div>
+
+            <!-- Compact Search Bar -->
+            <div class="relative w-full sm:w-64">
+              <label for="catalog-search-input" class="sr-only">Cari judul</label>
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0011 11z"/>
+              </svg>
+              <input
+                id="catalog-search-input"
+                type="text"
+                placeholder="Cari judul..."
+                class="w-full pl-10 pr-8 py-2 rounded-full bg-[#141417] border border-white/[0.08] text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914] transition-colors"
+              >
+              <button id="catalog-clear-search" type="button" aria-label="Hapus pencarian" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer text-base leading-none">
+                &times;
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Search & Filter Controls -->
-        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 space-y-3">
-          <div class="relative">
-            <label for="catalog-search-input" class="sr-only">Cari judul di katalog API FlipPlay</label>
-            <input
-              id="catalog-search-input"
-              type="text"
-              placeholder="Cari judul anime, drama, manga, atau light novel (misal: Frieren)..."
-              class="w-full pl-4 pr-10 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            >
-            <button
-              id="catalog-clear-search"
-              type="button"
-              aria-label="Hapus pencarian"
-              class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white cursor-pointer"
-            >
-              &times;
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="group" aria-label="Filter Tipe Media">
-            <button type="button" data-catalog-type="" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-indigo-600 text-white border-indigo-500">
-              Semua
-            </button>
-            <button type="button" data-catalog-type="Anime" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
-              Anime
-            </button>
-            <button type="button" data-catalog-type="Drama" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
-              Drama
-            </button>
-            <button type="button" data-catalog-type="Manga" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
-              Manga
-            </button>
-            <button type="button" data-catalog-type="Light Novel" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700">
-              Light Novel
-            </button>
-          </div>
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter Kategori">
+          <button type="button" data-catalog-type="" aria-pressed="true" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#E50914] text-white border border-[#E50914]">Semua</button>
+          <button type="button" data-catalog-type="Anime" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white">Anime</button>
+          <button type="button" data-catalog-type="Drama" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white">Drama</button>
+          <button type="button" data-catalog-type="Manga" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white">Manga</button>
+          <button type="button" data-catalog-type="Light Novel" aria-pressed="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white">Light Novel</button>
         </div>
 
-        <!-- Feedback Toast -->
+        <!-- Toast Feedback -->
         <div id="catalog-toast" class="hidden" role="status" aria-live="polite"></div>
 
-        <!-- Loading Skeleton State -->
-        <div id="api-catalog-loading" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5" aria-busy="true">
-          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-3/4"></div><div class="h-3 bg-slate-800/60 rounded w-full"></div></div>
-          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-4/5"></div><div class="h-3 bg-slate-800/60 rounded w-2/3"></div></div>
-          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-2/3"></div><div class="h-3 bg-slate-800/60 rounded w-full"></div></div>
-          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-3/4"></div><div class="h-3 bg-slate-800/60 rounded w-1/2"></div></div>
-          <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3 space-y-2.5 animate-pulse"><div class="aspect-[3/4] bg-slate-800 rounded-lg"></div><div class="h-4 bg-slate-800 rounded w-5/6"></div><div class="h-3 bg-slate-800/60 rounded w-2/3"></div></div>
+        <!-- Loading State (SVG Spinner + 6-Col Poster Skeletons) -->
+        <div id="api-catalog-loading" class="space-y-6" aria-busy="true">
+          <div class="flex items-center justify-center gap-2.5 text-xs text-zinc-400">
+            <img src="./assets/svg/spinner.svg" alt="" class="w-5 h-5">
+            <span>Memuat katalog...</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+            <div class="space-y-2"><div class="aspect-[2/3] rounded-lg skeleton-shimmer"></div><div class="h-3.5 w-3/4 rounded skeleton-shimmer"></div><div class="h-3 w-1/2 rounded skeleton-shimmer"></div></div>
+            <div class="space-y-2"><div class="aspect-[2/3] rounded-lg skeleton-shimmer"></div><div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div><div class="h-3 w-1/3 rounded skeleton-shimmer"></div></div>
+            <div class="space-y-2"><div class="aspect-[2/3] rounded-lg skeleton-shimmer"></div><div class="h-3.5 w-2/3 rounded skeleton-shimmer"></div><div class="h-3 w-1/2 rounded skeleton-shimmer"></div></div>
+            <div class="space-y-2"><div class="aspect-[2/3] rounded-lg skeleton-shimmer"></div><div class="h-3.5 w-3/4 rounded skeleton-shimmer"></div><div class="h-3 w-2/5 rounded skeleton-shimmer"></div></div>
+            <div class="space-y-2"><div class="aspect-[2/3] rounded-lg skeleton-shimmer"></div><div class="h-3.5 w-5/6 rounded skeleton-shimmer"></div><div class="h-3 w-1/2 rounded skeleton-shimmer"></div></div>
+            <div class="space-y-2"><div class="aspect-[2/3] rounded-lg skeleton-shimmer"></div><div class="h-3.5 w-2/3 rounded skeleton-shimmer"></div><div class="h-3 w-1/3 rounded skeleton-shimmer"></div></div>
+          </div>
         </div>
 
         <!-- Error State -->
-        <div id="api-catalog-error" class="hidden bg-slate-900/80 border border-rose-500/30 rounded-2xl p-6 text-center max-w-xl mx-auto space-y-3">
-          <h3 class="text-base font-bold text-white">Gagal Memuat Katalog dari Backend API</h3>
-          <p id="api-catalog-error-message" class="text-xs sm:text-sm text-rose-300 leading-relaxed"></p>
-          <button id="api-catalog-retry-btn" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold rounded-lg cursor-pointer">
+        <div id="api-catalog-error" class="hidden bg-[#141417] border border-white/[0.06] rounded-2xl p-8 text-center max-w-md mx-auto space-y-4">
+          <img src="./assets/svg/error-state.svg" alt="" class="w-16 h-16 mx-auto">
+          <p id="api-catalog-error-message" class="text-sm text-zinc-300"></p>
+          <button id="api-catalog-retry-btn" type="button" class="px-5 py-2 rounded-full bg-[#E50914] hover:bg-[#FF1A25] text-white text-xs font-semibold transition-colors cursor-pointer">
             Muat Ulang
           </button>
         </div>
 
         <!-- Empty State -->
-        <div id="api-catalog-empty" class="hidden bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center max-w-md mx-auto space-y-3">
-          <p class="text-sm font-semibold text-white">Tidak Ada Judul yang Cocok</p>
-          <p class="text-xs text-slate-400">Coba ubah kata kunci pencarian atau pilih kategori media lain.</p>
-          <button id="api-catalog-reset-btn" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg cursor-pointer">
+        <div id="api-catalog-empty" class="hidden bg-[#141417] border border-white/[0.06] rounded-2xl p-8 text-center max-w-md mx-auto space-y-4">
+          <img src="./assets/svg/empty-state.svg" alt="" class="w-16 h-16 mx-auto">
+          <p class="text-sm font-medium text-white">Tidak ada judul yang ditemukan</p>
+          <button id="api-catalog-reset-btn" type="button" class="px-5 py-2 rounded-full bg-[#E50914] hover:bg-[#FF1A25] text-white text-xs font-semibold transition-colors cursor-pointer">
             Reset Filter
           </button>
         </div>
 
-        <!-- Dynamic API Cards Grid -->
-        <div id="api-catalog-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5" aria-live="polite"></div>
+        <!-- 6-Column Responsive Poster Grid -->
+        <div id="api-catalog-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5" aria-live="polite"></div>
 
-        <!-- Pagination Controls -->
-        <div id="api-catalog-pagination" class="hidden flex items-center justify-between pt-2 text-xs text-slate-400">
-          <button id="catalog-prev-page" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 cursor-pointer">
-            &larr; Sebelumnya
+        <!-- Minimal Pagination -->
+        <div id="api-catalog-pagination" class="hidden flex items-center justify-center gap-4 pt-4 text-xs text-zinc-400">
+          <button id="catalog-prev-page" type="button" class="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#141417] border border-white/[0.08] hover:border-white/25 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-200 transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+            <span>Sebelumnya</span>
           </button>
-          <span id="catalog-page-indicator" class="font-medium text-slate-300">Halaman 1</span>
-          <button id="catalog-next-page" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 cursor-pointer">
-            Berikutnya &rarr;
+          <span id="catalog-page-indicator" class="text-zinc-300 font-medium">Halaman 1 / 1</span>
+          <button id="catalog-next-page" type="button" class="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#141417] border border-white/[0.08] hover:border-white/25 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-200 transition-colors cursor-pointer">
+            <span>Berikutnya</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
           </button>
         </div>
       </section>
 
-      <!-- Catatan: Nilai rating pada kartu katalog di bawah merupakan data kurasi statis -->
-
-      <!-- Section 1: Lagi Tren Sekarang -->
-      <section id="trending" class="space-y-6">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <span class="w-1.5 h-5 bg-indigo-500 rounded-full shrink-0"></span>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">Lagi Tren Sekarang</h2>
-          </div>
-          <a href="#trending" class="shrink-0 text-xs sm:text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 rounded-md px-2 py-1 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            Lihat semuanya <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          <!-- Trending 1: Your Name -->
-          <a href="#card-your-name" class="group bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all hover:bg-slate-900/90 hover:shadow-lg hover:shadow-indigo-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            <div>
-              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/anime-cover.png" alt="Poster resmi film anime Your Name karya Makoto Shinkai" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-600 text-white shadow">#1</span>
-                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-900/90 text-indigo-300 border border-indigo-500/30">Anime</span>
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1 group-hover:text-indigo-300 transition-colors">Your Name</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Dua remaja bertukar tubuh secara misterius dan mencari satu sama lain sebelum bencana komet jatuh.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-                <span class="font-semibold text-slate-200">8.8</span><span class="text-[11px] text-slate-500">/10</span>
-              </div>
-              <span class="text-[11px] text-indigo-400 font-medium group-hover:translate-x-0.5 transition-transform duration-200 motion-reduce:transform-none flex items-center gap-0.5">Lihat &darr;</span>
-            </div>
-          </a>
-
-          <!-- Trending 2: Crash Landing on You -->
-          <a href="#card-crash-landing-on-you" class="group bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all hover:bg-slate-900/90 hover:shadow-lg hover:shadow-indigo-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            <div>
-              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/drama-poster.png" alt="Poster resmi serial drama Korea Crash Landing on You" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-600 text-white shadow">#2</span>
-                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-900/90 text-indigo-300 border border-indigo-500/30">Drama</span>
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1 group-hover:text-indigo-300 transition-colors">Crash Landing on You</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Pewaris konglomerat Korsel mendarat darurat di Korut dan dilindungi oleh perwira militer berdedikasi.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-                <span class="font-semibold text-slate-200">9.0</span><span class="text-[11px] text-slate-500">/10</span>
-              </div>
-              <span class="text-[11px] text-indigo-400 font-medium group-hover:translate-x-0.5 transition-transform duration-200 motion-reduce:transform-none flex items-center gap-0.5">Lihat &darr;</span>
-            </div>
-          </a>
-
-          <!-- Trending 3: One Piece -->
-          <a href="#card-one-piece" class="group bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all hover:bg-slate-900/90 hover:shadow-lg hover:shadow-indigo-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            <div>
-              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/manga-cover.jpg" alt="Sampul resmi buku komik manga One Piece Volume 1 karya Eiichiro Oda" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-600 text-white shadow">#3</span>
-                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-900/90 text-indigo-300 border border-indigo-500/30">Manga</span>
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1 group-hover:text-indigo-300 transition-colors">One Piece</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Monkey D. Luffy bersama Bajak Laut Topi Jerami mengarungi Grand Line demi menemukan harta karun legendaris.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-                <span class="font-semibold text-slate-200">9.2</span><span class="text-[11px] text-slate-500">/10</span>
-              </div>
-              <span class="text-[11px] text-indigo-400 font-medium group-hover:translate-x-0.5 transition-transform duration-200 motion-reduce:transform-none flex items-center gap-0.5">Lihat &darr;</span>
-            </div>
-          </a>
-
-          <!-- Trending 4: Sword Art Online -->
-          <a href="#card-sword-art-online" class="group bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all hover:bg-slate-900/90 hover:shadow-lg hover:shadow-indigo-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            <div>
-              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/light-novel-cover.jpg" alt="Sampul resmi buku novel ringan Sword Art Online Volume 1 karya Reki Kawahara" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-600 text-white shadow">#4</span>
-                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-900/90 text-indigo-300 border border-indigo-500/30">Light Novel</span>
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1 group-hover:text-indigo-300 transition-colors">Sword Art Online</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Sepuluh ribu pemain terjebak di game VRMMORPG di mana kematian avatar berarti kematian nyata di dunia asli.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-                <span class="font-semibold text-slate-200">7.6</span><span class="text-[11px] text-slate-500">/10</span>
-              </div>
-              <span class="text-[11px] text-indigo-400 font-medium group-hover:translate-x-0.5 transition-transform duration-200 motion-reduce:transform-none flex items-center gap-0.5">Lihat &darr;</span>
-            </div>
-          </a>
-
-          <!-- Trending 5: Spirited Away -->
-          <a href="#card-spirited-away" class="group bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all hover:bg-slate-900/90 hover:shadow-lg hover:shadow-indigo-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            <div>
-              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/anime-spirited-away.png" alt="Poster promosi resmi film anime Spirited Away Studio Ghibli" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-600 text-white shadow">#5</span>
-                <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-900/90 text-indigo-300 border border-indigo-500/30">Anime</span>
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1 group-hover:text-indigo-300 transition-colors">Spirited Away</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Petualangan Chihiro di pemandian roh mistis demi menyelamatkan kedua orang tuanya yang berubah menjadi babi.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-                <span class="font-semibold text-slate-200">8.8</span><span class="text-[11px] text-slate-500">/10</span>
-              </div>
-              <span class="text-[11px] text-indigo-400 font-medium group-hover:translate-x-0.5 transition-transform duration-200 motion-reduce:transform-none flex items-center gap-0.5">Lihat &darr;</span>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- Section 2: Anime Populer -->
-      <section id="anime" class="space-y-6">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <span class="w-1.5 h-5 bg-indigo-500 rounded-full shrink-0"></span>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">Anime Populer</h2>
-          </div>
-          <a href="#anime" class="shrink-0 text-xs sm:text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 rounded-md px-2 py-1 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            Lihat semuanya <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          <!-- Card 1: Your Name -->
-          <article id="card-your-name" class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Your_Name_poster.png | Copyright CoMix Wave Films / Toho (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/anime-cover.png" alt="Poster resmi film anime Your Name karya Makoto Shinkai" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Your Name</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Dua remaja bertukar tubuh secara misterius dan mencari satu sama lain sebelum bencana komet jatuh.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.8</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 2: Spirited Away -->
-          <article id="card-spirited-away" class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Spirited_Away_Japanese_poster.png | Copyright Studio Ghibli / Toho (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/anime-spirited-away.png" alt="Poster promosi resmi film anime Spirited Away Studio Ghibli" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Spirited Away</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Petualangan Chihiro di pemandian roh mistis demi menyelamatkan kedua orang tuanya yang berubah menjadi babi.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.8</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 3: Suzume -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Suzume_no_Tojimari_poster.jpg | Copyright CoMix Wave Films / Toho (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/anime-suzume.jpg" alt="Poster promosi resmi film anime Suzume no Tojimari" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Suzume</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Gadis SMA mengembara melintasi Jepang untuk menutup pintu misterius penyebab bencana gempa bumi.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.3</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 4: Weathering with You -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Weathering_with_You_Poster.jpg | Copyright CoMix Wave Films / Toho (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/anime-weathering.jpg" alt="Poster resmi film anime Weathering with You karya Makoto Shinkai" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Weathering with You</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Kisah pemuda pelarian dan gadis ajaib yang memiliki kemampuan mengendalikan cuaca cerah di Tokyo.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.3</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 5: A Silent Voice -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:A_Silent_Voice_Film_Poster.jpg | Copyright Kyoto Animation / Shochiku (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/anime-silent-voice.jpg" alt="Poster promosi resmi film anime A Silent Voice Kyoto Animation" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">A Silent Voice</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Perjalanan penebusan dosa seorang remaja yang berusaha memperbaiki hubungan dengan gadis tunarungu.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.9</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Section 3: Drama Populer -->
-      <section id="drama" class="space-y-6">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <span class="w-1.5 h-5 bg-indigo-500 rounded-full shrink-0"></span>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">Drama Populer</h2>
-          </div>
-          <a href="#drama" class="shrink-0 text-xs sm:text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 rounded-md px-2 py-1 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            Lihat semuanya <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          <!-- Card 1: Crash Landing on You -->
-          <article id="card-crash-landing-on-you" class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Crash_Landing_on_You_poster.png | Copyright Studio Dragon / tvN (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/drama-poster.png" alt="Poster resmi serial drama Korea Crash Landing on You" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Crash Landing on You</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Pewaris konglomerat Korsel mendarat darurat di Korut dan dilindungi oleh perwira militer berdedikasi.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">9.0</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 2: Vincenzo -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Vincenzo_TV_series.jpg | Copyright Studio Dragon / tvN (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/drama-vincenzo.jpg" alt="Poster promosi serial drama Vincenzo Song Joong-ki" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Vincenzo</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Pengacara mafia berdarah Korea-Italia menggunakan taktik kriminal kejam demi menumbangkan konglomerat korup.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.9</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 3: Descendants of the Sun -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:DescendantsoftheSun.jpg | Copyright Next Entertainment World / KBS (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/drama-descendants.jpg" alt="Poster resmi serial drama Descendants of the Sun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Descendants of the Sun</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Kisah cinta antara kapten pasukan khusus militer dan dokter bedah relawan di wilayah konflik fiksi Uruk.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.6</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 4: Goblin -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Goblin_Poster.jpg | Copyright Hwa&Dam Pictures / tvN (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/drama-goblin.jpg" alt="Poster promosi serial drama Guardian: The Lonely and Great God Goblin" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Goblin</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Jenderal abadi terkutuk mencari pengantin manusia yang ditakdirkan untuk mencabut pedang kutukan dari dadanya.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.8</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 5: The Glory -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:The_Glory_TV_series.jpg | Copyright Hwa&Dam Pictures / Netflix (Promotional poster) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/drama-the-glory.jpg" alt="Poster resmi serial drama balas dendam The Glory" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">The Glory</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Seorang wanita mendedikasikan hidupnya merancang rencana balas dendam matang terhadap para perundung masa SMA-nya.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.9</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Section 4: Manga Populer -->
-      <section id="manga" class="space-y-6">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <span class="w-1.5 h-5 bg-indigo-500 rounded-full shrink-0"></span>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">Manga Populer</h2>
-          </div>
-          <a href="#manga" class="shrink-0 text-xs sm:text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 rounded-md px-2 py-1 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            Lihat semuanya <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          <!-- Card 1: One Piece -->
-          <article id="card-one-piece" class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:One_Piece,_Volume_1.jpg | Copyright Eiichiro Oda / Shueisha (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/manga-cover.jpg" alt="Sampul resmi buku komik manga One Piece Volume 1 karya Eiichiro Oda" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">One Piece</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Monkey D. Luffy bersama Bajak Laut Topi Jerami mengarungi Grand Line demi menemukan harta karun legendaris.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">9.2</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 2: Death Note -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Death_Note_Vol_1.jpg | Copyright Tsugumi Ohba, Takeshi Obata / Shueisha (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/manga-death-note.jpg" alt="Sampul resmi buku komik manga Death Note Volume 1 karya Tsugumi Ohba dan Takeshi Obata" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Death Note</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Siswa jenius memanfaatkan buku kematian milik Shinigami untuk menghukum penjahat di bawah bayang-bayang detektif L.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.7</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 3: Attack on Titan -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Shingeki_no_Kyojin_manga_volume_1.jpg | Copyright Hajime Isayama / Kodansha (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/manga-aot.jpg" alt="Sampul komik manga Attack on Titan Volume 1 karya Hajime Isayama" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Attack on Titan</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Sisa peradaban manusia bertahan hidup di balik dinding raksasa dari serbuan makhluk pemangsa berwujud Titan.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.5</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 4: Naruto -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:NarutoCoverTankobon1.jpg | Copyright Masashi Kishimoto / Shueisha (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/manga-naruto.jpg" alt="Sampul buku komik manga Naruto Volume 1 karya Masashi Kishimoto" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Naruto</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Perjuangan ninja yatim piatu pantang menyerah yang bertekad diakui seluruh desa dan menjadi Hokage.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.1</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 5: Fullmetal Alchemist -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Fullmetal123.jpg | Copyright Hiromu Arakawa / Square Enix (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/manga-fma.jpg" alt="Sampul komik manga Fullmetal Alchemist Volume 1 karya Hiromu Arakawa" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Fullmetal Alchemist</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Dua bersaudara ahli alkimia berkelana mencari Batu Bertuah demi memulihkan raga mereka pasca-ritual terlarang.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">9.0</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Section 5: Light Novel Populer -->
-      <section id="light-novel" class="space-y-6">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
-          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <span class="w-1.5 h-5 bg-indigo-500 rounded-full shrink-0"></span>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">Light Novel Populer</h2>
-          </div>
-          <a href="#light-novel" class="shrink-0 text-xs sm:text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 rounded-md px-2 py-1 hover:bg-slate-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-            Lihat semuanya <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          <!-- Card 1: Sword Art Online -->
-          <article id="card-sword-art-online" class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Sword_Art_Online_light_novel_volume_1_cover.jpg | Copyright Reki Kawahara, abec / ASCII Media Works (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/light-novel-cover.jpg" alt="Sampul resmi buku novel ringan Sword Art Online Volume 1 karya Reki Kawahara" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Sword Art Online</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Sepuluh ribu pemain terjebak di game VRMMORPG di mana kematian avatar berarti kematian nyata di dunia asli.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">7.6</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 2: Overlord -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Overlord_novel.jpg | Copyright Kugane Maruyama, so-bin / Enterbrain (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/ln-overlord.jpg" alt="Sampul novel ringan Overlord Volume 1 karya Kugane Maruyama" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Overlord</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Pemain MMORPG terjebak sebagai avatar lich penguasa makam Nazarick dan memulai misi mendominasi dunia baru.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.7</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 3: KonoSuba -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Kono_Subarashii_Sekai_ni_Shukufuku_o!_light_novel_volume_1_cover.jpg | Copyright Natsume Akatsuki, Kurone Mishima / Kadokawa Sneaker Bunko (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/ln-konosuba.jpg" alt="Sampul novel ringan KonoSuba Volume 1 karya Natsume Akatsuki" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">KonoSuba</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Pemuda reinkarnasi membentuk kelompok petualang komedi penuh kesialan bersama dewi air yang eksentrik.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.4</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 4: Spice and Wolf -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Ookamitokoshinryo01.jpg | Copyright Isuna Hasekura, Jū Ayakura / ASCII Media Works (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/ln-spice-and-wolf.jpg" alt="Sampul novel ringan Spice and Wolf Volume 1 karya Isuna Hasekura" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Spice and Wolf</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Pedagang keliling dan dewi serigala penjelmaan panen Holo mengadakan perjalanan dagang penuh intrik.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.8</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-
-          <!-- Card 5: Toradora! -->
-          <article class="group bg-slate-900/60 border border-slate-800 hover:border-slate-700/80 hover:bg-slate-900/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300">
-            <div>
-              <!-- Source: https://en.wikipedia.org/wiki/File:Toradora!_light_novel_volume_1_cover.jpg | Copyright Yuyuko Takemiya, Yasu / ASCII Media Works (Book cover) -->
-              <div class="aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-                <img src="assets/images/ln-toradora.jpg" alt="Sampul novel ringan Toradora! Volume 1 karya Yuyuko Takemiya" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out motion-reduce:transform-none" loading="lazy">
-              </div>
-              <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1">Toradora!</h3>
-              <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">Dua siswa SMA saling bekerja sama untuk mendekati sahabat masing-masing, memicu ikatan romansa tak terduga.</p>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">8.1</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-          </article>
-        </div>
-      </section>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-slate-800/80">
-      <div class="max-w-2xl mx-auto bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-10 text-center space-y-6">
-        <div>
-          <span class="text-xs font-semibold text-indigo-400 uppercase tracking-widest">Layanan Bantuan</span>
-          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">Hubungi Kami</h2>
-          <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-            Punya saran, kendala teknis, atau pertanyaan seputar rilis FlipPlay? Kami siap menerima masukan Anda untuk peningkatan platform hiburan digital ini.
-          </p>
-        </div>
-
-        <div class="pt-2 flex flex-col items-center justify-center">
-          <a href="mailto:bantuan@flipplay.local?subject=Pengaduan%20Layanan%20FlipPlay" class="inline-flex items-center justify-center px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 shadow-sm cursor-pointer">
-            Kirim Keluhan
-          </a>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-800/80 py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 text-center sm:text-left">
-    <p>&copy; 2026 FlipPlay. Seluruh hak cipta dilindungi.</p>
+  <!-- Minimal Footer -->
+  <footer class="border-t border-white/[0.06] py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <a href="#hero" class="inline-flex items-center opacity-90 hover:opacity-100 transition-opacity">
+        <img src="./assets/svg/logo-flipplay.svg" alt="FlipPlay" class="h-6 w-auto">
+      </a>
+      <p class="text-xs text-zinc-500">&copy; 2026 FlipPlay</p>
+    </div>
   </footer>
 
-  <!-- Frontend API & Home Integration Scripts -->
   <script src="./src/js/config.js"></script>
   <script src="./src/js/api.js"></script>
   <script src="./src/js/home.js"></script>
-
 </body>
 </html>

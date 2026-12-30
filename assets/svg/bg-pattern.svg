@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <pattern id="fp-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="fp-crimson-glow" cx="50%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#E50914" stop-opacity="0.14"/>
+      <stop offset="48%" stop-color="#141417" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="fp-vignette" cx="50%" cy="50%" r="72%">
+      <stop offset="45%" stop-color="#0B0B0D" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0.92"/>
+    </radialGradient>
+  </defs>
+  <rect width="1440" height="900" fill="#0B0B0D"/>
+  <rect width="1440" height="900" fill="url(#fp-grid)"/>
+  <rect width="1440" height="900" fill="url(#fp-crimson-glow)"/>
+  <rect width="1440" height="900" fill="url(#fp-vignette)"/>
+</svg>

@@ -1,6 +1,6 @@
 /**
- * FlipPlay — Controller Katalog Dinamis Halaman Utama (index.html)
- * Mengintegrasikan GET /api/media dan manajemen koleksi pribadi pengguna (Many-to-Many).
+ * FlipPlay — Controller Katalog Halaman Utama (index.html)
+ * Mengintegrasikan GET /api/media, carousel Trends Now, dan koleksi pribadi pengguna.
  */
 
 (function () {
@@ -15,6 +15,8 @@
     isLoading: false,
     userId: null,
     collectionIds: new Set(),
+    pendingCollectionIds: new Set(),
+    latestFetchSeq: 0,
   };
 
   let searchDebounceTimer = null;
@@ -38,7 +40,16 @@
     collectionBanner: document.getElementById('user-collection-banner'),
     collectionCount: document.getElementById('user-collection-count'),
     toast: document.getElementById('catalog-toast'),
+    trendsTrack: document.getElementById('trends-track'),
+    trendsPrev: document.getElementById('trends-prev'),
+    trendsNext: document.getElementById('trends-next'),
+    trendGenreBtns: document.querySelectorAll('[data-trend-genre]'),
+    navSearchBtn: document.getElementById('nav-search-btn'),
+    navFilterLinks: document.querySelectorAll('[data-nav-filter]'),
   };
+
+  const ACTIVE_PILL_CLASSES = 'px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#E50914] text-white border border-[#E50914]';
+  const INACTIVE_PILL_CLASSES = 'px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer bg-[#141417] text-zinc-300 border border-white/[0.08] hover:border-white/25 hover:text-white';
 
   /**
    * Menampilkan pesan toast singkat di katalog utama.
@@ -53,9 +64,9 @@
     dom.toast.textContent = message;
     dom.toast.classList.remove('hidden');
     if (variant === 'error') {
-      dom.toast.className = 'rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs sm:text-sm text-rose-200';
+      dom.toast.className = 'rounded-xl border border-[#E50914]/40 bg-[#E50914]/15 px-4 py-2.5 text-xs sm:text-sm text-red-200';
     } else {
-      dom.toast.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs sm:text-sm text-emerald-200';
+      dom.toast.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs sm:text-sm text-emerald-300';
     }
 
     clearTimeout(dom.toast._hideTimer);
@@ -75,12 +86,13 @@
       if (dom.collectionBanner) {
         dom.collectionBanner.classList.add('hidden');
       }
+      renderNavigation();
       return;
     }
 
     try {
       const response = await apiFetch('/auth/me');
-      const user = response && response.data ? response.data : null;
+      const user = (response && (response.data || response.user)) || null;
       if (user) {
         state.userId = user.id;
         localStorage.setItem('userId', String(user.id));
@@ -98,12 +110,12 @@
         }
       }
     } catch (err) {
-      // Penanganan 401 ditangani otomatis oleh apiFetch
+      // Penanganan 401 ditangani otomatis oleh apiFetch; abaikan error jaringan di sini
     }
   }
 
   /**
-   * Mengatur tampilan loading, error, empty, atau grid katalog API.
+   * Mengatur tampilan loading, error, empty, atau grid katalog.
    */
   function setCatalogViewState(mode, errorMsg = '') {
     if (dom.loading) dom.loading.classList.toggle('hidden', mode !== 'loading');
@@ -117,9 +129,10 @@
   }
 
   /**
-   * Mengambil daftar media publik dari GET /api/media.
+   * Mengambil daftar media dari GET /api/media dengan proteksi out-of-order response.
    */
   async function fetchCatalog(page = 1) {
+    const fetchSeq = ++state.latestFetchSeq;
     state.isLoading = true;
     state.currentPage = page;
     setCatalogViewState('loading');
@@ -135,40 +148,53 @@
 
     try {
       const response = await apiFetch(`/media?${params.toString()}`);
+      if (fetchSeq !== state.latestFetchSeq) {
+        return;
+      }
       state.items = Array.isArray(response && response.data) ? response.data : [];
       state.meta = response && response.meta ? response.meta : null;
       renderCatalog();
     } catch (err) {
-      const friendlyMessage = err && err.message
-        ? `${err.message}. Pastikan server Laravel berjalan di ${API_BASE_URL} dan CORS aktif.`
-        : 'Gagal terhubung ke API FlipPlay.';
-      setCatalogViewState('error', friendlyMessage);
+      if (fetchSeq !== state.latestFetchSeq) {
+        return;
+      }
+      setCatalogViewState(
+        'error',
+        (err && err.isNetworkError)
+          ? err.message
+          : 'Gagal memuat daftar tayangan. Periksa koneksi server lalu coba lagi.'
+      );
       if (dom.pagination) dom.pagination.classList.add('hidden');
-      if (dom.resultSummary) dom.resultSummary.textContent = 'Gagal memuat katalog dari API.';
+      if (dom.resultSummary) dom.resultSummary.textContent = '';
     } finally {
-      state.isLoading = false;
+      if (fetchSeq === state.latestFetchSeq) {
+        state.isLoading = false;
+      }
     }
   }
 
   /**
-   * Membuat markup HTML kartu media secara aman menggunakan escapeHtml().
+   * Membuat markup HTML kartu poster 2:3 secara aman menggunakan escapeHtml().
    * @param {Record<string, any>} item
    * @returns {string}
    */
   function createMediaCardHTML(item) {
     const title = escapeHtml(item.title || 'Tanpa Judul');
     const type = escapeHtml(item.type || 'Media');
-    const genre = escapeHtml(item.genre || '-');
     const year = escapeHtml(item.release_year || '-');
     const rating = item.rating !== null && item.rating !== undefined
       ? Number(item.rating).toFixed(1)
       : '0.0';
-    const synopsis = escapeHtml(item.synopsis || 'Sinopsis belum tersedia.');
     const fallbackCover = escapeHtml(getFallbackCoverPath(item.cover_image));
     const coverUrl = escapeHtml(item.cover_url || fallbackCover);
 
     const isLoggedIn = Boolean(localStorage.getItem('token') && state.userId);
     const inCollection = state.collectionIds.has(item.id);
+    const isPending = state.pendingCollectionIds.has(item.id);
+
+    const plusIconSvg = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>';
+    const checkIconSvg = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+    const starIconSvg = '<svg class="w-3 h-3 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>';
 
     const collectionButtonHTML = isLoggedIn
       ? `
@@ -176,55 +202,44 @@
           type="button"
           data-collection-toggle="${item.id}"
           data-in-collection="${inCollection ? 'true' : 'false'}"
-          class="mt-3 w-full px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
+          ${isPending ? 'disabled' : ''}
+          class="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed border ${
             inCollection
-              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/40'
-              : 'bg-indigo-600/90 text-white border-indigo-500 hover:bg-indigo-500'
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-[#E50914]/15 hover:text-[#FF4D56] hover:border-[#E50914]/40'
+              : 'bg-[#141417] text-zinc-200 border-white/10 hover:bg-[#E50914] hover:text-white hover:border-[#E50914]'
           }"
         >
-          ${inCollection ? '✓ Di Koleksi (Hapus)' : '+ Simpan ke Koleksi'}
+          ${isPending ? '<span>Memproses...</span>' : `${inCollection ? checkIconSvg : plusIconSvg}<span>${inCollection ? 'Di Koleksi' : 'Koleksi'}</span>`}
         </button>
       `
       : '';
 
     return `
-      <article class="group bg-slate-900/60 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 sm:p-4 flex flex-col justify-between transition-all hover:bg-slate-900/90 hover:shadow-lg hover:shadow-indigo-500/10">
-        <div>
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-slate-950 mb-3 border border-slate-800/60">
-            <img
-              src="${coverUrl}"
-              alt="Poster ${title}"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-              loading="lazy"
-              onerror="this.onerror=null; this.src='${fallbackCover}';"
-            >
-            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-600/90 text-white shadow">
-              ${type}
-            </span>
-            <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-950/85 text-slate-300 border border-slate-700/60">
-              ${year}
-            </span>
-          </div>
-          <h3 class="text-sm font-semibold text-white tracking-tight line-clamp-1 group-hover:text-indigo-300 transition-colors" title="${title}">
-            ${title}
-          </h3>
-          <p class="mt-0.5 text-[11px] text-indigo-300/90 line-clamp-1" title="${genre}">
-            ${genre}
-          </p>
-          <p class="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2" title="${synopsis}">
-            ${synopsis}
-          </p>
+      <article class="group flex flex-col">
+        <div class="relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-[#141417] border border-white/[0.06] mb-2.5">
+          <img
+            src="${coverUrl}"
+            alt="Poster ${title}"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+            loading="lazy"
+            onerror="this.onerror=null; this.src='${fallbackCover}';"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+          <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#0B0B0D]/80 text-zinc-200 border border-white/10 backdrop-blur-sm">
+            ${type}
+          </span>
         </div>
-        <div class="mt-3 pt-2.5 border-t border-slate-800/80">
-          <div class="flex items-center justify-between text-xs text-slate-400">
-            <div class="flex items-center gap-1.5">
-              <span class="text-amber-400 text-sm leading-none" aria-hidden="true">&#9733;</span>
-              <span class="font-semibold text-slate-200">${escapeHtml(rating)}</span><span class="text-[11px] text-slate-500">/10</span>
-            </div>
-            <span class="text-[11px] text-slate-500">${year}</span>
-          </div>
-          ${collectionButtonHTML}
+        <h3 class="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[#FF1A25] transition-colors" title="${title}">
+          ${title}
+        </h3>
+        <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-400">
+          <span>${year}</span>
+          <span class="inline-flex items-center gap-1 font-medium text-zinc-200">
+            ${starIconSvg}
+            <span>${escapeHtml(rating)}</span>
+          </span>
         </div>
+        ${collectionButtonHTML}
       </article>
     `;
   }
@@ -235,9 +250,7 @@
   function renderCatalog() {
     if (dom.resultSummary) {
       const total = state.meta && typeof state.meta.total === 'number' ? state.meta.total : state.items.length;
-      const filterSuffix = state.type ? ` · Kategori: ${state.type}` : '';
-      const searchSuffix = state.search.trim() ? ` · Pencarian: "${state.search.trim()}"` : '';
-      dom.resultSummary.textContent = `Menampilkan ${state.items.length} dari ${total} judul di database${filterSuffix}${searchSuffix}`;
+      dom.resultSummary.textContent = `${total} judul tersedia`;
     }
 
     if (state.items.length === 0) {
@@ -256,7 +269,7 @@
       const last = state.meta.last_page || 1;
       dom.pagination.classList.toggle('hidden', last <= 1);
       if (dom.pageIndicator) {
-        dom.pageIndicator.textContent = `Halaman ${current} dari ${last}`;
+        dom.pageIndicator.textContent = `Halaman ${current} / ${last}`;
       }
       if (dom.prevPageBtn) {
         dom.prevPageBtn.disabled = current <= 1;
@@ -268,16 +281,17 @@
   }
 
   /**
-   * Menambah atau menghapus media dari koleksi pribadi pengguna yang sedang login.
+   * Menambah atau menghapus media dari koleksi pribadi pengguna dengan proteksi double-click.
    * @param {number} mediaId
    * @param {boolean} isInCollection
    * @param {HTMLButtonElement} btn
    */
   async function toggleCollection(mediaId, isInCollection, btn) {
-    if (!state.userId) {
+    if (!state.userId || state.pendingCollectionIds.has(mediaId)) {
       return;
     }
 
+    state.pendingCollectionIds.add(mediaId);
     btn.disabled = true;
     btn.textContent = 'Memproses...';
 
@@ -287,30 +301,104 @@
           method: 'DELETE',
         });
         state.collectionIds.delete(mediaId);
-        showToast((res && res.message) || 'Media dihapus dari koleksi.');
+        showToast((res && res.message) || 'Dihapus dari koleksi.');
       } else {
         const res = await apiFetch(`/users/${state.userId}/collection`, {
           method: 'POST',
           body: JSON.stringify({ media_id: mediaId }),
         });
         state.collectionIds.add(mediaId);
-        showToast((res && res.message) || 'Media ditambahkan ke koleksi.');
+        showToast((res && res.message) || 'Ditambahkan ke koleksi.');
       }
 
       if (dom.collectionCount) {
         dom.collectionCount.textContent = String(state.collectionIds.size);
       }
-      renderCatalog();
     } catch (err) {
-      showToast(err.message || 'Gagal memperbarui koleksi pengguna.', 'error');
+      showToast(err.message || 'Gagal memperbarui koleksi.', 'error');
+    } finally {
+      state.pendingCollectionIds.delete(mediaId);
       renderCatalog();
     }
   }
 
   /**
-   * Memasang seluruh event listener interaksi katalog pada index.html.
+   * Mengatur tombol aktif filter tipe pada katalog utama.
+   * @param {string} selectedType
+   */
+  function activateCatalogType(selectedType) {
+    state.type = selectedType;
+    dom.typeButtons.forEach((btn) => {
+      const isActive = (btn.getAttribute('data-catalog-type') || '') === selectedType;
+      btn.setAttribute('aria-pressed', String(isActive));
+      btn.className = isActive ? ACTIVE_PILL_CLASSES : INACTIVE_PILL_CLASSES;
+    });
+    fetchCatalog(1);
+  }
+
+  /**
+   * Mengatur interaksi horizontal carousel "Trends Now" dan filter genre-nya.
+   */
+  function setupTrendsCarousel() {
+    if (dom.trendsTrack) {
+      const scrollStep = () => Math.max(260, Math.floor(dom.trendsTrack.clientWidth * 0.72));
+
+      if (dom.trendsPrev) {
+        dom.trendsPrev.addEventListener('click', () => {
+          dom.trendsTrack.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
+        });
+      }
+
+      if (dom.trendsNext) {
+        dom.trendsNext.addEventListener('click', () => {
+          dom.trendsTrack.scrollBy({ left: scrollStep(), behavior: 'smooth' });
+        });
+      }
+    }
+
+    if (dom.trendGenreBtns.length && dom.trendsTrack) {
+      dom.trendGenreBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selectedGenre = btn.getAttribute('data-trend-genre') || 'all';
+
+          dom.trendGenreBtns.forEach((other) => {
+            const isActive = (other.getAttribute('data-trend-genre') || 'all') === selectedGenre;
+            other.setAttribute('aria-pressed', String(isActive));
+            other.className = isActive ? ACTIVE_PILL_CLASSES : INACTIVE_PILL_CLASSES;
+          });
+
+          dom.trendsTrack.querySelectorAll('[data-card-genres]').forEach((card) => {
+            const genres = (card.getAttribute('data-card-genres') || '').toLowerCase();
+            const visible = selectedGenre === 'all' || genres.includes(selectedGenre.toLowerCase());
+            card.classList.toggle('hidden', !visible);
+          });
+
+          dom.trendsTrack.scrollTo({ left: 0, behavior: 'smooth' });
+        });
+      });
+    }
+  }
+
+  /**
+   * Memasang seluruh event listener interaksi pada index.html.
    */
   function setupEventListeners() {
+    setupTrendsCarousel();
+
+    if (dom.navSearchBtn && dom.searchInput) {
+      dom.navSearchBtn.addEventListener('click', () => {
+        dom.searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => dom.searchInput.focus(), 300);
+      });
+    }
+
+    dom.navFilterLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        const filterType = link.getAttribute('data-nav-filter') || '';
+        activateCatalogType(filterType);
+      });
+    });
+
     if (dom.searchInput) {
       dom.searchInput.addEventListener('input', (e) => {
         state.search = e.target.value;
@@ -336,19 +424,7 @@
     dom.typeButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const selectedType = btn.getAttribute('data-catalog-type') || '';
-        state.type = selectedType;
-
-        dom.typeButtons.forEach((otherBtn) => {
-          const isActive = (otherBtn.getAttribute('data-catalog-type') || '') === selectedType;
-          otherBtn.setAttribute('aria-pressed', String(isActive));
-          if (isActive) {
-            otherBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-indigo-600 text-white border-indigo-500';
-          } else {
-            otherBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700';
-          }
-        });
-
-        fetchCatalog(1);
+        activateCatalogType(selectedType);
       });
     });
 
@@ -361,23 +437,15 @@
     if (dom.resetFilterBtn) {
       dom.resetFilterBtn.addEventListener('click', () => {
         state.search = '';
-        state.type = '';
         if (dom.searchInput) dom.searchInput.value = '';
         if (dom.clearSearchBtn) dom.clearSearchBtn.classList.add('hidden');
-        dom.typeButtons.forEach((btn) => {
-          const isAll = (btn.getAttribute('data-catalog-type') || '') === '';
-          btn.setAttribute('aria-pressed', String(isAll));
-          btn.className = isAll
-            ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-indigo-600 text-white border-indigo-500'
-            : 'px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700';
-        });
-        fetchCatalog(1);
+        activateCatalogType('');
       });
     }
 
     if (dom.prevPageBtn) {
       dom.prevPageBtn.addEventListener('click', () => {
-        if (state.currentPage > 1) {
+        if (state.currentPage > 1 && !state.isLoading) {
           fetchCatalog(state.currentPage - 1);
         }
       });
@@ -386,7 +454,7 @@
     if (dom.nextPageBtn) {
       dom.nextPageBtn.addEventListener('click', () => {
         const last = state.meta && state.meta.last_page ? state.meta.last_page : 1;
-        if (state.currentPage < last) {
+        if (state.currentPage < last && !state.isLoading) {
           fetchCatalog(state.currentPage + 1);
         }
       });
@@ -403,6 +471,20 @@
         toggleCollection(mediaId, isInCollection, btn);
       });
     }
+
+    // Sinkronkan ulang navigasi & status koleksi saat akun berubah di tab lain atau BFCache restore
+    window.addEventListener('flipplay:auth-changed', async () => {
+      await loadUserCollectionState();
+      renderCatalog();
+    });
+
+    window.addEventListener('pageshow', async (event) => {
+      if (event.persisted) {
+        renderNavigation();
+        await loadUserCollectionState();
+        renderCatalog();
+      }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', async () => {

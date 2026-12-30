@@ -1,9 +1,12 @@
 /**
- * FlipPlay — Shared API Client, Auth Session Helpers, & UI Utilities
+ * FlipPlay — Shared API Client, Auth Session Helpers, Cross-Tab Sync, & UI Utilities
  */
 
+let isHandlingSessionExpiry = false;
+let isLoggingOut = false;
+
 /**
- * Melakukan sanitasi string HTML untuk mencegah serangan XSS saat merender data ke DOM.
+ * Melakukan sanitasi string HTML untuk mencegah XSS saat merender data ke DOM.
  * @param {unknown} str
  * @returns {string}
  */
@@ -21,20 +24,54 @@ function escapeHtml(str) {
 }
 
 /**
- * Menghapus sesi autentikasi lokal saat token kedaluwarsa (401) dan mengarahkan ke login.
+ * Menghapus seluruh data autentikasi FlipPlay dari localStorage.
  */
-function handleExpiredSession() {
+function clearAuthStorage() {
   localStorage.removeItem('token');
   localStorage.removeItem('userRole');
   localStorage.removeItem('userName');
   localStorage.removeItem('userId');
-  sessionStorage.setItem('auth_notice', 'Sesi kamu telah berakhir, silakan login kembali.');
-  sessionStorage.setItem('auth_notice_type', 'warning');
-  window.location.href = 'login.html';
 }
 
 /**
- * Wrapper fetch terpusat dengan injeksi JWT Bearer token dan penanganan error HTTP.
+ * Mengarahkan ke halaman target menggunakan replace() agar halaman terproteksi tidak tersimpan di riwayat Back.
+ * @param {string} pageFile
+ */
+function replaceLocation(pageFile) {
+  const targetUrl = new URL(pageFile, window.location.href).href;
+  window.location.replace(targetUrl);
+}
+
+/**
+ * Memeriksa nama file halaman yang sedang dibuka saat ini.
+ * @returns {string}
+ */
+function getCurrentPageName() {
+  const path = window.location.pathname || '';
+  const segment = path.split('/').pop() || 'index.html';
+  return segment.toLowerCase();
+}
+
+/**
+ * Menghapus sesi autentikasi lokal saat token kedaluwarsa (401) dan mengarahkan ke login.
+ */
+function handleExpiredSession() {
+  if (isHandlingSessionExpiry) {
+    return;
+  }
+  isHandlingSessionExpiry = true;
+
+  clearAuthStorage();
+  sessionStorage.setItem('auth_notice', 'Sesi kamu telah berakhir, silakan login kembali.');
+  sessionStorage.setItem('auth_notice_type', 'warning');
+
+  if (getCurrentPageName() !== 'login.html') {
+    replaceLocation('login.html');
+  }
+}
+
+/**
+ * Wrapper fetch terpusat dengan injeksi Bearer token, penanganan server offline, dan 401 redirect.
  * @param {string} endpoint
  * @param {RequestInit} options
  * @returns {Promise<any>}
@@ -54,10 +91,19 @@ async function apiFetch(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch (networkErr) {
+    const err = new Error('Tidak dapat terhubung ke server. Pastikan backend berjalan.');
+    err.status = 0;
+    err.isNetworkError = true;
+    err.body = null;
+    throw err;
+  }
 
   if (response.status === 401 && !endpoint.startsWith('/auth/login')) {
     handleExpiredSession();
@@ -67,7 +113,7 @@ async function apiFetch(endpoint, options = {}) {
   if (!response.ok) {
     const errorBody = await response.json().catch(() => null);
     const error = new Error(
-      (errorBody && errorBody.message) ? errorBody.message : `Permintaan gagal (HTTP ${response.status})`
+      (errorBody && errorBody.message) ? errorBody.message : `Permintaan gagal (${response.status})`
     );
     error.status = response.status;
     error.body = errorBody;
@@ -96,12 +142,12 @@ function clearFieldErrors(form) {
   });
 
   form.querySelectorAll('input, select, textarea').forEach((input) => {
-    input.classList.remove('border-rose-500', 'focus:border-rose-500');
+    input.classList.remove('border-[#E50914]', 'focus:border-[#E50914]');
   });
 }
 
 /**
- * Menampilkan pesan error validasi Laravel (422) ke elemen #error-{field}.
+ * Menampilkan pesan error validasi (422) ke elemen #error-{field}.
  * @param {HTMLFormElement} form
  * @param {Record<string, string[] | string>} errors
  */
@@ -121,35 +167,43 @@ function showFieldErrors(form, errors) {
 
     const inputEl = form.querySelector(`[name="${field}"]`) || document.getElementById(field);
     if (inputEl) {
-      inputEl.classList.add('border-rose-500', 'focus:border-rose-500');
+      inputEl.classList.add('border-[#E50914]', 'focus:border-[#E50914]');
     }
   });
 }
 
 /**
- * Mengakhiri sesi pengguna melalui endpoint /auth/logout dan membersihkan localStorage.
+ * Mengakhiri sesi pengguna melalui endpoint /auth/logout, membersihkan localStorage, dan replace ke login.
  */
 async function logout() {
+  if (isLoggingOut) {
+    return;
+  }
+  isLoggingOut = true;
+
+  document.querySelectorAll('[data-nav-logout]').forEach((btn) => {
+    btn.disabled = true;
+  });
+
+  const currentToken = localStorage.getItem('token');
+
   try {
-    if (localStorage.getItem('token')) {
+    if (currentToken) {
       await fetch(`${API_BASE_URL}/auth/logout`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          Authorization: `Bearer ${currentToken}`,
         },
       });
     }
   } catch (err) {
     // Tetap lanjutkan pembersihan sesi lokal meski server tidak terjangkau
   } finally {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userId');
-    sessionStorage.setItem('auth_notice', 'Kamu telah berhasil logout dari FlipPlay.');
+    clearAuthStorage();
+    sessionStorage.setItem('auth_notice', 'Kamu telah berhasil keluar dari FlipPlay.');
     sessionStorage.setItem('auth_notice_type', 'success');
-    window.location.href = 'login.html';
+    replaceLocation('login.html');
   }
 }
 
@@ -180,11 +234,11 @@ function renderNavigation() {
   });
 
   document.querySelectorAll('[data-nav-role]').forEach((el) => {
-    el.textContent = userRole === 'creator' ? 'Creator' : 'User';
+    el.textContent = userRole === 'creator' ? 'Creator' : 'Member';
     if (userRole === 'creator') {
-      el.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      el.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#E50914]/15 text-[#FF4D56] border border-[#E50914]/35';
     } else {
-      el.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      el.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-white/[0.06] text-zinc-300 border border-white/10';
     }
   });
 
@@ -195,6 +249,54 @@ function renderNavigation() {
         logout();
       });
     }
+  });
+}
+
+/**
+ * Menyinkronkan status login, role, dan route guard saat localStorage berubah di tab browser lain.
+ */
+function initCrossTabAuthSync() {
+  window.addEventListener('storage', (e) => {
+    const relevantKeys = ['token', 'userRole', 'userName', 'userId'];
+    if (e.key !== null && !relevantKeys.includes(e.key)) {
+      return;
+    }
+
+    const currentPage = getCurrentPageName();
+    const token = localStorage.getItem('token');
+    const role = localStorage.getItem('userRole');
+
+    renderNavigation();
+
+    if (currentPage === 'creator-studio.html') {
+      if (!token) {
+        document.body.style.visibility = 'hidden';
+        sessionStorage.setItem('auth_notice', 'Sesi kamu telah berakhir di tab lain. Silakan login kembali.');
+        sessionStorage.setItem('auth_notice_type', 'warning');
+        replaceLocation('login.html');
+        return;
+      }
+
+      if (role !== 'creator') {
+        document.body.style.visibility = 'hidden';
+        sessionStorage.setItem('auth_notice', 'Akses ditolak: Creator Studio hanya untuk role creator.');
+        sessionStorage.setItem('auth_notice_type', 'warning');
+        replaceLocation('login.html');
+        return;
+      }
+
+      if (e.key === 'token') {
+        window.location.reload();
+      }
+      return;
+    }
+
+    if ((currentPage === 'login.html' || currentPage === 'register.html') && token) {
+      replaceLocation(role === 'creator' ? 'creator-studio.html' : 'index.html');
+      return;
+    }
+
+    window.dispatchEvent(new CustomEvent('flipplay:auth-changed'));
   });
 }
 
@@ -249,7 +351,31 @@ function initMobileNavigation() {
 }
 
 /**
- * Menghasilkan fallback path gambar lokal untuk aset seed jika cover_url backend tidak tersedia.
+ * Mengubah navbar transparan di hero menjadi gelap pekat saat halaman di-scroll.
+ */
+function initStickyHeader() {
+  const header = document.getElementById('main-header');
+  if (!header || header.dataset.stickyTransparent !== 'true') {
+    return;
+  }
+
+  const updateHeader = () => {
+    const scrolled = window.scrollY > 24;
+    header.classList.toggle('bg-[#0B0B0D]/95', scrolled);
+    header.classList.toggle('backdrop-blur-md', scrolled);
+    header.classList.toggle('border-white/[0.06]', scrolled);
+    header.classList.toggle('bg-gradient-to-b', !scrolled);
+    header.classList.toggle('from-[#0B0B0D]/90', !scrolled);
+    header.classList.toggle('to-transparent', !scrolled);
+    header.classList.toggle('border-transparent', !scrolled);
+  };
+
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+}
+
+/**
+ * Menghasilkan fallback path gambar lokal jika cover_url tidak tersedia.
  * @param {string | null | undefined} coverImage
  * @returns {string}
  */
@@ -260,7 +386,10 @@ function getFallbackCoverPath(coverImage) {
   return 'assets/images/anime-cover.png';
 }
 
+initCrossTabAuthSync();
+
 document.addEventListener('DOMContentLoaded', () => {
   renderNavigation();
   initMobileNavigation();
+  initStickyHeader();
 });

@@ -1,6 +1,7 @@
 /**
  * FlipPlay — Controller Creator Studio (creator-studio.html)
- * Melindungi halaman khusus role 'creator' dan menangani CRUD + File Upload Media.
+ * Melindungi halaman khusus role 'creator' (termasuk Anti-BFCache & anti-tampering)
+ * serta menangani CRUD + Upload Cover dengan proteksi race condition.
  */
 
 (function () {
@@ -13,6 +14,13 @@
     editingId: null,
     search: '',
     type: '',
+    isSubmitting: false,
+    isLoadingList: false,
+    deletingIds: new Set(),
+    latestListSeq: 0,
+    listenersBound: false,
+    initialBootComplete: false,
+    isVerifyingGuard: false,
   };
 
   let searchTimer = null;
@@ -30,6 +38,8 @@
     ratingInput: document.getElementById('rating'),
     synopsisInput: document.getElementById('synopsis'),
     coverInput: document.getElementById('cover_image'),
+    coverDropzone: document.getElementById('cover-dropzone'),
+    coverPlaceholder: document.getElementById('cover-placeholder'),
     coverPreviewWrapper: document.getElementById('cover-preview-wrapper'),
     coverPreviewImg: document.getElementById('cover-preview-img'),
     coverHint: document.getElementById('cover-hint'),
@@ -53,34 +63,64 @@
   };
 
   /**
-   * Route Guard ketat: wajib login & wajib role 'creator', diverifikasi ke /auth/me.
+   * Menyembunyikan seluruh UI sensitif Creator Studio sebelum verifikasi guard tuntas.
+   */
+  function hideSensitiveStudioUI() {
+    document.body.style.visibility = 'hidden';
+    if (dom.studioContent) dom.studioContent.classList.add('hidden');
+    if (dom.guardLoader) dom.guardLoader.classList.remove('hidden');
+  }
+
+  /**
+   * Menampilkan kembali UI Creator Studio setelah server memverifikasi role === 'creator'.
+   */
+  function revealStudioUI() {
+    if (dom.guardLoader) dom.guardLoader.classList.add('hidden');
+    if (dom.studioContent) dom.studioContent.classList.remove('hidden');
+    document.body.style.visibility = 'visible';
+  }
+
+  /**
+   * Route Guard ketat: wajib login & wajib role 'creator', selalu diverifikasi ke /auth/me.
+   * Menangani akses langsung URL, BFCache Back/Forward, dan manipulasi userRole di DevTools.
    * @returns {Promise<boolean>}
    */
   async function enforceCreatorRouteGuard() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      sessionStorage.setItem('auth_notice', 'Silakan login terlebih dahulu untuk mengakses Creator Studio.');
-      sessionStorage.setItem('auth_notice_type', 'warning');
-      window.location.replace('login.html');
+    if (state.isVerifyingGuard) {
       return false;
     }
-
-    const storedRole = localStorage.getItem('userRole');
-    if (storedRole !== 'creator') {
-      sessionStorage.setItem('auth_notice', 'Akses ditolak: Creator Studio hanya untuk role creator.');
-      sessionStorage.setItem('auth_notice_type', 'warning');
-      window.location.replace('login.html');
-      return false;
-    }
+    state.isVerifyingGuard = true;
 
     try {
-      const meResponse = await apiFetch('/auth/me');
-      const user = meResponse && meResponse.data ? meResponse.data : null;
+      const token = localStorage.getItem('token');
+      if (!token) {
+        hideSensitiveStudioUI();
+        clearAuthStorage();
+        sessionStorage.setItem('auth_notice', 'Silakan login terlebih dahulu untuk mengakses Creator Studio.');
+        sessionStorage.setItem('auth_notice_type', 'warning');
+        replaceLocation('login.html');
+        return false;
+      }
 
-      if (!user || user.role !== 'creator') {
+      const storedRole = localStorage.getItem('userRole');
+      if (storedRole !== 'creator') {
+        hideSensitiveStudioUI();
         sessionStorage.setItem('auth_notice', 'Akses ditolak: Creator Studio hanya untuk role creator.');
         sessionStorage.setItem('auth_notice_type', 'warning');
-        window.location.replace('login.html');
+        replaceLocation('login.html');
+        return false;
+      }
+
+      const meResponse = await apiFetch('/auth/me');
+      const user = (meResponse && (meResponse.data || meResponse.user)) || null;
+
+      // Tangkap manipulasi localStorage.userRole di DevTools: role asli server wajib 'creator'
+      if (!user || user.role !== 'creator') {
+        hideSensitiveStudioUI();
+        clearAuthStorage();
+        sessionStorage.setItem('auth_notice', 'Akses ditolak: Creator Studio hanya untuk role creator.');
+        sessionStorage.setItem('auth_notice_type', 'warning');
+        replaceLocation('login.html');
         return false;
       }
 
@@ -88,17 +128,22 @@
       localStorage.setItem('userName', user.name);
       localStorage.setItem('userId', String(user.id));
       renderNavigation();
-
-      if (dom.guardLoader) dom.guardLoader.classList.add('hidden');
-      if (dom.studioContent) dom.studioContent.classList.remove('hidden');
+      revealStudioUI();
       return true;
     } catch (err) {
+      // Jika 401, apiFetch() sudah memanggil handleExpiredSession() & replace('login.html')
+      if (err && err.isNetworkError) {
+        revealStudioUI();
+        setListState('error', err.message);
+      }
       return false;
+    } finally {
+      state.isVerifyingGuard = false;
     }
   }
 
   /**
-   * Menampilkan notifikasi hasil operasi CRUD.
+   * Menampilkan notifikasi hasil operasi.
    * @param {string} message
    * @param {'success' | 'error'} variant
    */
@@ -109,9 +154,9 @@
     dom.toast.textContent = message;
     dom.toast.classList.remove('hidden');
     if (variant === 'error') {
-      dom.toast.className = 'rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs sm:text-sm text-rose-200';
+      dom.toast.className = 'rounded-xl border border-[#E50914]/40 bg-[#E50914]/15 px-4 py-3 text-xs sm:text-sm text-red-200';
     } else {
-      dom.toast.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-xs sm:text-sm text-emerald-200';
+      dom.toast.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-300';
     }
 
     clearTimeout(dom.toast._timer);
@@ -120,10 +165,6 @@
     }, 4000);
   }
 
-  /**
-   * Menampilkan pesan error umum pada form studio.
-   * @param {string} message
-   */
   function showFormError(message) {
     if (!dom.formError) {
       return;
@@ -140,8 +181,29 @@
     dom.formError.classList.add('hidden');
   }
 
+  function setCoverPreview(src, fallbackSrc = '') {
+    if (!dom.coverPreviewWrapper || !dom.coverPreviewImg) {
+      return;
+    }
+    if (src) {
+      dom.coverPreviewImg.onerror = fallbackSrc
+        ? () => {
+            dom.coverPreviewImg.onerror = null;
+            dom.coverPreviewImg.src = fallbackSrc;
+          }
+        : null;
+      dom.coverPreviewImg.src = src;
+      dom.coverPreviewWrapper.classList.remove('hidden');
+      if (dom.coverPlaceholder) dom.coverPlaceholder.classList.add('hidden');
+    } else {
+      dom.coverPreviewImg.src = '';
+      dom.coverPreviewWrapper.classList.add('hidden');
+      if (dom.coverPlaceholder) dom.coverPlaceholder.classList.remove('hidden');
+    }
+  }
+
   /**
-   * Mengatur tampilan loading/error/empty/list pada daftar media Creator Studio.
+   * Mengatur tampilan loading/error/empty/list pada daftar konten Creator Studio.
    */
   function setListState(mode, errorMsg = '') {
     if (dom.loadingBox) dom.loadingBox.classList.toggle('hidden', mode !== 'loading');
@@ -155,9 +217,11 @@
   }
 
   /**
-   * Mengambil daftar media dari GET /api/creator/media.
+   * Mengambil daftar media dari GET /api/creator/media dengan proteksi urutan response.
    */
   async function loadStudioMedia(page = 1) {
+    const seq = ++state.latestListSeq;
+    state.isLoadingList = true;
     state.currentPage = page;
     setListState('loading');
 
@@ -172,17 +236,27 @@
 
     try {
       const response = await apiFetch(`/creator/media?${params.toString()}`);
+      if (seq !== state.latestListSeq) {
+        return;
+      }
       state.items = Array.isArray(response && response.data) ? response.data : [];
       state.meta = response && response.meta ? response.meta : null;
       renderMediaList();
     } catch (err) {
-      setListState('error', err.message || 'Gagal memuat daftar media Creator Studio.');
+      if (seq !== state.latestListSeq) {
+        return;
+      }
+      setListState('error', err.message || 'Gagal memuat daftar konten.');
       if (dom.pagination) dom.pagination.classList.add('hidden');
+    } finally {
+      if (seq === state.latestListSeq) {
+        state.isLoadingList = false;
+      }
     }
   }
 
   /**
-   * Merender daftar media di Creator Studio dengan XSS protection.
+   * Merender daftar konten Creator Studio dengan poster 2:3 & tombol ikon SVG.
    */
   function renderMediaList() {
     if (dom.totalBadge) {
@@ -196,6 +270,10 @@
       return;
     }
 
+    const starSvg = '<svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/></svg>';
+    const editSvg = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 7.125L16.875 4.5"/></svg>';
+    const trashSvg = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>';
+
     if (dom.listContainer) {
       dom.listContainer.innerHTML = state.items.map((item) => {
         const title = escapeHtml(item.title || 'Tanpa Judul');
@@ -205,52 +283,59 @@
         const rating = item.rating !== null && item.rating !== undefined
           ? Number(item.rating).toFixed(1)
           : '0.0';
-        const synopsis = escapeHtml(item.synopsis || 'Belum ada sinopsis.');
+        const synopsis = escapeHtml(item.synopsis || '');
         const fallbackCover = escapeHtml(getFallbackCoverPath(item.cover_image));
         const coverUrl = escapeHtml(item.cover_url || fallbackCover);
+        const isDeleting = state.deletingIds.has(item.id);
 
         return `
-          <article class="bg-slate-900/70 border border-slate-800 hover:border-slate-700 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center transition-colors">
+          <article class="bg-[#141417] border border-white/[0.06] hover:border-white/[0.14] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center transition-colors">
             <div class="flex items-start gap-3.5 min-w-0 flex-1">
-              <img
-                src="${coverUrl}"
-                alt="Cover ${title}"
-                class="w-16 h-22 sm:w-20 sm:h-28 object-cover rounded-lg bg-slate-950 border border-slate-800 shrink-0"
-                onerror="this.onerror=null; this.src='${fallbackCover}';"
-              >
-              <div class="min-w-0 space-y-1">
+              <div class="w-16 sm:w-20 aspect-[2/3] rounded-lg overflow-hidden bg-[#0B0B0D] border border-white/[0.06] shrink-0">
+                <img
+                  src="${coverUrl}"
+                  alt="Cover ${title}"
+                  class="w-full h-full object-cover"
+                  onerror="this.onerror=null; this.src='${fallbackCover}';"
+                >
+              </div>
+              <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#E50914]/15 text-[#FF4D56] border border-[#E50914]/30">
                     ${type}
                   </span>
-                  <span class="text-xs text-slate-400">${year}</span>
-                  <span class="text-xs text-amber-400 font-semibold">&#9733; ${escapeHtml(rating)}</span>
+                  <span class="text-xs text-zinc-400">${year}</span>
+                  <span class="inline-flex items-center gap-1 text-xs text-zinc-200 font-medium">
+                    ${starSvg}
+                    <span>${escapeHtml(rating)}</span>
+                  </span>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-white truncate" title="${title}">
+                <h3 class="text-sm sm:text-base font-semibold text-white truncate" title="${title}">
                   ${title}
                 </h3>
-                <p class="text-xs text-indigo-300/90 truncate" title="${genre}">
+                <p class="text-xs text-zinc-400 truncate" title="${genre}">
                   ${genre}
                 </p>
-                <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                  ${synopsis}
-                </p>
+                ${synopsis ? `<p class="text-xs text-zinc-500 line-clamp-2 leading-relaxed">${synopsis}</p>` : ''}
               </div>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
+            <div class="flex items-center gap-2 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/[0.06]">
               <button
                 type="button"
                 data-edit-id="${item.id}"
-                class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 hover:border-indigo-500 transition-colors cursor-pointer"
+                ${isDeleting ? 'disabled' : ''}
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-white/[0.14] disabled:opacity-50 disabled:cursor-not-allowed text-zinc-100 border border-white/[0.08] transition-colors cursor-pointer"
               >
-                Edit
+                ${editSvg}
+                <span>Edit</span>
               </button>
               <button
                 type="button"
                 data-delete-id="${item.id}"
-                class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 hover:border-rose-500 transition-colors cursor-pointer"
+                ${isDeleting ? 'disabled' : ''}
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-[#E50914]/10 hover:bg-[#E50914] disabled:opacity-50 disabled:cursor-not-allowed text-[#FF4D56] hover:text-white border border-[#E50914]/30 hover:border-[#E50914] transition-colors cursor-pointer"
               >
-                Hapus
+                ${isDeleting ? '<span>Menghapus...</span>' : `${trashSvg}<span>Hapus</span>`}
               </button>
             </div>
           </article>
@@ -265,7 +350,7 @@
       const last = state.meta.last_page || 1;
       dom.pagination.classList.toggle('hidden', last <= 1);
       if (dom.pageIndicator) {
-        dom.pageIndicator.textContent = `Halaman ${current} dari ${last}`;
+        dom.pageIndicator.textContent = `Halaman ${current} / ${last}`;
       }
       if (dom.prevPageBtn) dom.prevPageBtn.disabled = current <= 1;
       if (dom.nextPageBtn) dom.nextPageBtn.disabled = current >= last;
@@ -273,7 +358,7 @@
   }
 
   /**
-   * Mereset form ke mode Tambah Media Baru.
+   * Mereset form ke mode Tambah Konten Baru.
    */
   function resetFormMode() {
     state.editingId = null;
@@ -283,20 +368,24 @@
     }
     clearFormError();
     if (dom.mediaIdInput) dom.mediaIdInput.value = '';
-    if (dom.formHeading) dom.formHeading.textContent = 'Tambah Media Baru';
-    if (dom.submitBtn) dom.submitBtn.textContent = 'Simpan Media';
+    if (dom.formHeading) dom.formHeading.textContent = 'Tambah Konten';
+    if (dom.submitBtn) dom.submitBtn.textContent = 'Simpan Konten';
     if (dom.cancelEditBtn) dom.cancelEditBtn.classList.add('hidden');
-    if (dom.coverPreviewWrapper) dom.coverPreviewWrapper.classList.add('hidden');
+    setCoverPreview('');
     if (dom.coverHint) {
-      dom.coverHint.textContent = 'Format: JPG, JPEG, PNG, WEBP. Maksimal 2MB.';
+      dom.coverHint.textContent = 'JPG, PNG, WEBP · Maks. 2MB';
     }
   }
 
   /**
-   * Mengisi form untuk mode Edit Media.
+   * Mengisi form untuk mode Edit Konten.
    * @param {number} id
    */
   function startEditMode(id) {
+    if (state.isSubmitting) {
+      return;
+    }
+
     const item = state.items.find((entry) => entry.id === id);
     if (!item || !dom.form) {
       return;
@@ -315,33 +404,29 @@
     if (dom.synopsisInput) dom.synopsisInput.value = item.synopsis || '';
     if (dom.coverInput) dom.coverInput.value = '';
 
-    if (dom.formHeading) dom.formHeading.textContent = `Edit Media #${item.id}`;
-    if (dom.submitBtn) dom.submitBtn.textContent = 'Perbarui Media';
+    if (dom.formHeading) dom.formHeading.textContent = 'Edit Konten';
+    if (dom.submitBtn) dom.submitBtn.textContent = 'Perbarui Konten';
     if (dom.cancelEditBtn) dom.cancelEditBtn.classList.remove('hidden');
     if (dom.coverHint) {
-      dom.coverHint.textContent = 'Kosongkan jika tidak ingin mengganti cover lama.';
+      dom.coverHint.textContent = 'Kosongkan jika tetap memakai cover lama.';
     }
 
-    if (dom.coverPreviewWrapper && dom.coverPreviewImg && item.cover_url) {
-      const fallback = getFallbackCoverPath(item.cover_image);
-      dom.coverPreviewImg.onerror = () => {
-        dom.coverPreviewImg.onerror = null;
-        dom.coverPreviewImg.src = fallback;
-      };
-      dom.coverPreviewImg.src = item.cover_url;
-      dom.coverPreviewWrapper.classList.remove('hidden');
+    if (item.cover_url) {
+      setCoverPreview(item.cover_url, getFallbackCoverPath(item.cover_image));
+    } else {
+      setCoverPreview('');
     }
 
     dom.form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /**
-   * Menangani submit Tambah Media (POST) dan Edit Media (POST + _method=PATCH).
+   * Menangani submit Tambah (POST) dan Edit (POST + _method=PATCH) dengan proteksi double-submit.
    * @param {SubmitEvent} e
    */
   async function handleFormSubmit(e) {
     e.preventDefault();
-    if (!dom.form) {
+    if (!dom.form || state.isSubmitting) {
       return;
     }
 
@@ -371,10 +456,14 @@
       formData.append('_method', 'PATCH');
     }
 
-    const originalText = dom.submitBtn ? dom.submitBtn.textContent : 'Simpan Media';
+    state.isSubmitting = true;
+    const originalText = dom.submitBtn ? dom.submitBtn.textContent : 'Simpan Konten';
     if (dom.submitBtn) {
       dom.submitBtn.disabled = true;
       dom.submitBtn.textContent = 'Menyimpan...';
+    }
+    if (dom.cancelEditBtn) {
+      dom.cancelEditBtn.disabled = true;
     }
 
     try {
@@ -386,7 +475,7 @@
 
       const successMessage = (result && result.message)
         ? result.message
-        : (isEditing ? 'Media berhasil diperbarui.' : 'Media berhasil ditambahkan.');
+        : (isEditing ? 'Konten berhasil diperbarui.' : 'Konten berhasil ditambahkan.');
 
       resetFormMode();
       showToast(successMessage, 'success');
@@ -394,30 +483,45 @@
     } catch (err) {
       if (err.status === 422 && err.body && err.body.errors) {
         showFieldErrors(dom.form, err.body.errors);
-        showFormError('Periksa kembali isian form yang ditandai merah.');
+        showFormError('Periksa kembali kolom yang bertanda merah.');
       } else if (err.status === 403) {
-        showFormError(err.message || 'Akses ditolak: hanya role creator yang diizinkan.');
+        showFormError(err.message || 'Akses ditolak.');
       } else {
-        showFormError(err.message || 'Terjadi kesalahan saat menyimpan data media.');
+        showFormError(err.message || 'Terjadi kesalahan saat menyimpan konten.');
       }
     } finally {
+      state.isSubmitting = false;
       if (dom.submitBtn) {
         dom.submitBtn.disabled = false;
-        dom.submitBtn.textContent = state.editingId ? 'Perbarui Media' : originalText;
+        dom.submitBtn.textContent = state.editingId ? 'Perbarui Konten' : originalText;
+      }
+      if (dom.cancelEditBtn) {
+        dom.cancelEditBtn.disabled = false;
       }
     }
   }
 
   /**
-   * Menghapus media dari Creator Studio setelah konfirmasi pengguna.
+   * Menghapus konten setelah konfirmasi pengguna dengan proteksi double-click.
    * @param {number} id
+   * @param {HTMLButtonElement | null} triggerBtn
    */
-  async function handleDelete(id) {
+  async function handleDelete(id, triggerBtn = null) {
+    if (state.deletingIds.has(id)) {
+      return;
+    }
+
     const item = state.items.find((entry) => entry.id === id);
     const title = item ? item.title : `ID ${id}`;
 
-    if (!window.confirm(`Apakah kamu yakin ingin menghapus "${title}" dari katalog FlipPlay?`)) {
+    if (!window.confirm(`Yakin ingin menghapus "${title}"?`)) {
       return;
+    }
+
+    state.deletingIds.add(id);
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = 'Menghapus...';
     }
 
     try {
@@ -429,39 +533,82 @@
         resetFormMode();
       }
 
-      showToast((res && res.message) || 'Media berhasil dihapus.', 'success');
+      showToast((res && res.message) || 'Konten berhasil dihapus.', 'success');
       await loadStudioMedia(state.currentPage);
     } catch (err) {
-      if (err.status === 403 || err.status === 404) {
-        showToast(err.message || 'Gagal menghapus media.', 'error');
-      } else {
-        showToast(err.message || 'Terjadi kesalahan saat menghapus media.', 'error');
+      showToast(err.message || 'Gagal menghapus konten.', 'error');
+    } finally {
+      state.deletingIds.delete(id);
+      if (state.items.some((entry) => entry.id === id)) {
+        renderMediaList();
       }
     }
   }
 
   /**
-   * Memasang seluruh event listener di Creator Studio.
+   * Menampilkan preview cover dari file yang dipilih atau di-drop.
+   * @param {File | undefined} file
+   */
+  function previewSelectedFile(file) {
+    if (!file) {
+      return;
+    }
+    if (file.type && file.type.startsWith('image/')) {
+      const objectUrl = URL.createObjectURL(file);
+      setCoverPreview(objectUrl);
+    }
+  }
+
+  /**
+   * Memasang seluruh event listener di Creator Studio (hanya sekali).
    */
   function setupEventListeners() {
+    if (state.listenersBound) {
+      return;
+    }
+    state.listenersBound = true;
+
     if (dom.form) {
       dom.form.addEventListener('submit', handleFormSubmit);
     }
 
     if (dom.cancelEditBtn) {
-      dom.cancelEditBtn.addEventListener('click', resetFormMode);
+      dom.cancelEditBtn.addEventListener('click', () => {
+        if (!state.isSubmitting) {
+          resetFormMode();
+        }
+      });
     }
 
     if (dom.coverInput) {
       dom.coverInput.addEventListener('change', () => {
         const file = dom.coverInput.files && dom.coverInput.files[0];
-        if (!file || !dom.coverPreviewWrapper || !dom.coverPreviewImg) {
-          return;
-        }
-        if (file.type && file.type.startsWith('image/')) {
-          const objectUrl = URL.createObjectURL(file);
-          dom.coverPreviewImg.src = objectUrl;
-          dom.coverPreviewWrapper.classList.remove('hidden');
+        previewSelectedFile(file);
+      });
+    }
+
+    if (dom.coverDropzone && dom.coverInput) {
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dom.coverDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dom.coverDropzone.classList.add('border-[#E50914]', 'bg-[#E50914]/5');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dom.coverDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dom.coverDropzone.classList.remove('border-[#E50914]', 'bg-[#E50914]/5');
+        });
+      });
+
+      dom.coverDropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          dom.coverInput.files = dt.files;
+          previewSelectedFile(files[0]);
         }
       });
     }
@@ -476,7 +623,7 @@
 
         const deleteBtn = e.target.closest('[data-delete-id]');
         if (deleteBtn) {
-          handleDelete(Number(deleteBtn.getAttribute('data-delete-id')));
+          handleDelete(Number(deleteBtn.getAttribute('data-delete-id')), deleteBtn);
         }
       });
     }
@@ -506,7 +653,7 @@
 
     if (dom.prevPageBtn) {
       dom.prevPageBtn.addEventListener('click', () => {
-        if (state.currentPage > 1) {
+        if (state.currentPage > 1 && !state.isLoadingList) {
           loadStudioMedia(state.currentPage - 1);
         }
       });
@@ -515,12 +662,30 @@
     if (dom.nextPageBtn) {
       dom.nextPageBtn.addEventListener('click', () => {
         const last = state.meta && state.meta.last_page ? state.meta.last_page : 1;
-        if (state.currentPage < last) {
+        if (state.currentPage < last && !state.isLoadingList) {
           loadStudioMedia(state.currentPage + 1);
         }
       });
     }
   }
+
+  /**
+   * Anti-BFCache Protection:
+   * Saat halaman dipulihkan dari Back/Forward Cache (event.persisted === true)
+   * atau ditampilkan kembali, langsung sembunyikan konten dan verifikasi ulang sesi & role ke server.
+   */
+  window.addEventListener('pageshow', async (event) => {
+    if (!event.persisted && !state.initialBootComplete) {
+      return;
+    }
+
+    hideSensitiveStudioUI();
+    const allowed = await enforceCreatorRouteGuard();
+    if (allowed) {
+      setupEventListeners();
+      loadStudioMedia(state.currentPage);
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', async () => {
     const allowed = await enforceCreatorRouteGuard();
@@ -528,6 +693,7 @@
       return;
     }
 
+    state.initialBootComplete = true;
     setupEventListeners();
     loadStudioMedia(1);
   });
