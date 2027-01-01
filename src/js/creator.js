@@ -142,29 +142,6 @@
     }
   }
 
-  /**
-   * Menampilkan notifikasi hasil operasi.
-   * @param {string} message
-   * @param {'success' | 'error'} variant
-   */
-  function showToast(message, variant = 'success') {
-    if (!dom.toast) {
-      return;
-    }
-    dom.toast.textContent = message;
-    dom.toast.classList.remove('hidden');
-    if (variant === 'error') {
-      dom.toast.className = 'rounded-xl border border-[#E50914]/40 bg-[#E50914]/15 px-4 py-3 text-xs sm:text-sm text-red-200';
-    } else {
-      dom.toast.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-300';
-    }
-
-    clearTimeout(dom.toast._timer);
-    dom.toast._timer = setTimeout(() => {
-      dom.toast.classList.add('hidden');
-    }, 4000);
-  }
-
   function showFormError(message) {
     if (!dom.formError) {
       return;
@@ -484,10 +461,15 @@
       if (err.status === 422 && err.body && err.body.errors) {
         showFieldErrors(dom.form, err.body.errors);
         showFormError('Periksa kembali kolom yang bertanda merah.');
+        showToast('Periksa kembali isian form.', 'error');
       } else if (err.status === 403) {
-        showFormError(err.message || 'Akses ditolak.');
+        const msg = err.message || 'Akses ditolak.';
+        showFormError(msg);
+        showToast(msg, 'error');
       } else {
-        showFormError(err.message || 'Terjadi kesalahan saat menyimpan konten.');
+        const msg = err.message || 'Terjadi kesalahan saat menyimpan konten.';
+        showFormError(msg);
+        showToast(msg, 'error');
       }
     } finally {
       state.isSubmitting = false;

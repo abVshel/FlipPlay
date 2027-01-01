@@ -375,6 +375,87 @@ function initStickyHeader() {
 }
 
 /**
+ * Menampilkan Toast Notification global di pojok kanan bawah layar.
+ * @param {string} message
+ * @param {'success' | 'error' | 'info'} type
+ */
+function showToast(message, type = 'success') {
+  if (!message) {
+    return;
+  }
+
+  let container = document.getElementById('toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toast-container';
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-atomic', 'false');
+    container.className = 'fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[120] flex flex-col gap-2.5 w-[calc(100vw-2rem)] sm:w-80 max-w-sm pointer-events-none';
+    document.body.appendChild(container);
+  }
+
+  const stylesByType = {
+    success: {
+      border: 'border-l-emerald-500',
+      iconColor: 'text-emerald-400',
+      icon: '<svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+    },
+    error: {
+      border: 'border-l-[#E50914]',
+      iconColor: 'text-[#FF4D56]',
+      icon: '<svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>',
+    },
+    info: {
+      border: 'border-l-sky-400',
+      iconColor: 'text-sky-400',
+      icon: '<svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>',
+    },
+  };
+
+  const config = stylesByType[type] || stylesByType.info;
+
+  const toast = document.createElement('div');
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.className = `fp-toast pointer-events-auto cursor-pointer bg-[#141417] border border-white/[0.08] border-l-4 ${config.border} rounded-xl px-4 py-3 shadow-2xl flex items-start gap-3 text-xs sm:text-sm text-zinc-100`;
+
+  const iconWrap = document.createElement('span');
+  iconWrap.className = config.iconColor;
+  iconWrap.innerHTML = config.icon;
+
+  const textEl = document.createElement('p');
+  textEl.className = 'flex-1 leading-snug break-words';
+  textEl.textContent = String(message);
+
+  toast.appendChild(iconWrap);
+  toast.appendChild(textEl);
+  container.appendChild(toast);
+
+  let dismissed = false;
+  const dismiss = () => {
+    if (dismissed) {
+      return;
+    }
+    dismissed = true;
+    clearTimeout(autoTimer);
+    toast.classList.remove('fp-toast-show');
+    toast.classList.add('fp-toast-hide');
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.remove();
+      }
+    }, 240);
+  };
+
+  toast.addEventListener('click', dismiss);
+
+  requestAnimationFrame(() => {
+    toast.classList.add('fp-toast-show');
+  });
+
+  const autoTimer = setTimeout(dismiss, 3200);
+}
+
+/**
  * Menghasilkan fallback path gambar lokal jika cover_url tidak tersedia.
  * @param {string | null | undefined} coverImage
  * @returns {string}
