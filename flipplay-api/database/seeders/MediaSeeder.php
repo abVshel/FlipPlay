@@ -85,6 +85,42 @@ class MediaSeeder extends Seeder
                 'synopsis' => 'Pedagang keliling Kraft Lawrence dan dewi serigala penjelmaan panen Holo mengadakan perjalanan dagang penuh intrik ekonomi.',
                 'cover_image' => 'assets/images/ln-spice-and-wolf.jpg',
             ],
+            [
+                'title' => 'One Piece',
+                'type' => 'Manga',
+                'genre' => 'Action, Adventure, Fantasy',
+                'release_year' => 1999,
+                'rating' => 9.2,
+                'synopsis' => 'Monkey D. Luffy bersama kru Bajak Laut Topi Jerami mengarungi Grand Line demi menemukan harta karun legendaris One Piece.',
+                'cover_image' => 'assets/images/manga-cover.jpg',
+            ],
+            [
+                'title' => 'Crash Landing on You',
+                'type' => 'Drama',
+                'genre' => 'Romance, Drama, Comedy',
+                'release_year' => 2019,
+                'rating' => 9.0,
+                'synopsis' => 'Pewaris konglomerat Korea Selatan mendarat darurat di Korea Utara dan dilindungi oleh perwira militer berdedikasi.',
+                'cover_image' => 'assets/images/drama-poster.png',
+            ],
+            [
+                'title' => 'Spirited Away',
+                'type' => 'Anime',
+                'genre' => 'Fantasy, Adventure',
+                'release_year' => 2001,
+                'rating' => 8.8,
+                'synopsis' => 'Petualangan Chihiro di pemandian roh mistis demi menyelamatkan kedua orang tuanya yang berubah menjadi babi.',
+                'cover_image' => 'assets/images/anime-spirited-away.png',
+            ],
+            [
+                'title' => 'Vincenzo',
+                'type' => 'Drama',
+                'genre' => 'Action, Thriller, Drama',
+                'release_year' => 2021,
+                'rating' => 8.9,
+                'synopsis' => 'Pengacara mafia berdarah Korea-Italia menggunakan taktik kriminal untuk menumbangkan konglomerat korup.',
+                'cover_image' => 'assets/images/drama-vincenzo.jpg',
+            ],
         ];
 
         foreach ($catalog as $item) {

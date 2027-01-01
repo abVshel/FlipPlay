@@ -37,12 +37,14 @@ class Media extends Model
     }
 
     /**
-     * Scope a query to filter media by title keyword.
+     * Scope a query to filter media by title keyword (case-insensitive).
      */
     public function scopeSearchTitle(Builder $query, ?string $keyword): Builder
     {
         if ($keyword !== null && trim($keyword) !== '') {
-            return $query->where('title', 'like', '%' . trim($keyword) . '%');
+            $normalized = mb_strtolower(trim($keyword), 'UTF-8');
+
+            return $query->whereRaw('LOWER(title) LIKE ?', ['%' . $normalized . '%']);
         }
 
         return $query;

@@ -15,9 +15,11 @@ class MediaController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
+        $search = $request->query('search') ?? $request->query('q');
+
         $media = Media::query()
             ->with('users')
-            ->searchTitle($request->query('search'))
+            ->searchTitle($search)
             ->byType($request->query('type'))
             ->latest('id')
             ->paginate(10);
