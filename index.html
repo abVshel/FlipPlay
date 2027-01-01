@@ -8,8 +8,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/output.css">
+  <script>
+    try {
+      if (sessionStorage.getItem('flipplay_splash_seen') === 'true') {
+        document.documentElement.classList.add('splash-seen');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body class="bg-[#0B0B0D] text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-[#E50914] selection:text-white overflow-x-hidden">
+
+  <!-- Cinematic Splash Screen Intro (1x per tab session) -->
+  <div id="flipplay-splash" class="fixed inset-0 z-[9999] bg-[#0B0B0D] flex items-center justify-center select-none" aria-hidden="true">
+    <div class="flex items-center justify-center">
+      <div class="splash-icon shrink-0">
+        <svg class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_0_24px_rgba(229,9,20,0.35)]" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="44" height="44" rx="10" fill="#E50914"/>
+          <path d="M19 14.5L34.5 24L19 33.5V14.5Z" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="splash-wordmark-wrap">
+        <span class="splash-wordmark text-3xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#E50914] whitespace-nowrap">
+          FLIPPLAY
+        </span>
+      </div>
+    </div>
+  </div>
 
   <!-- Sticky Navbar (Transparent on Hero -> Dark on Scroll) -->
   <header id="main-header" data-sticky-transparent="true" class="fixed top-0 inset-x-0 z-50 border-b border-transparent bg-gradient-to-b from-[#0B0B0D]/90 to-transparent transition-colors duration-300">
@@ -46,11 +70,64 @@
 
         <!-- Desktop Right Controls -->
         <div class="hidden md:flex items-center gap-3">
-          <button id="nav-search-btn" type="button" aria-label="Cari tayangan" class="p-2 text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-full transition-colors cursor-pointer">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0011 11z"/>
-            </svg>
-          </button>
+          <!-- Expandable Search Bar + Live Dropdown -->
+          <div id="nav-search-wrapper" class="relative">
+            <div id="nav-search-box" class="flex items-center rounded-full border border-transparent bg-transparent transition-all duration-300 ease-out w-9 h-9 overflow-hidden">
+              <button
+                id="nav-search-toggle"
+                type="button"
+                aria-label="Buka pencarian"
+                aria-expanded="false"
+                class="w-9 h-9 inline-flex items-center justify-center shrink-0 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0011 11z"/>
+                </svg>
+              </button>
+              <label for="nav-search-input" class="sr-only">Cari tayangan</label>
+              <input
+                id="nav-search-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Cari judul..."
+                class="w-0 opacity-0 bg-transparent text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none transition-all duration-300"
+              >
+              <button
+                id="nav-search-close"
+                type="button"
+                aria-label="Hapus atau tutup pencarian"
+                class="hidden w-8 h-8 inline-flex items-center justify-center shrink-0 text-zinc-400 hover:text-white transition-colors cursor-pointer pr-1"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Live Search Dropdown -->
+            <div
+              id="nav-search-dropdown"
+              class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#141417] border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden z-50"
+              role="listbox"
+              aria-label="Hasil pencarian"
+            >
+              <div id="nav-search-loading" class="hidden flex items-center justify-center gap-2 py-5 text-xs text-zinc-400">
+                <img src="./assets/svg/spinner.svg" alt="" class="w-4 h-4">
+                <span>Mencari...</span>
+              </div>
+              <div id="nav-search-empty" class="hidden py-6 px-4 text-center text-xs text-zinc-400">
+                Tidak ditemukan
+              </div>
+              <div id="nav-search-results" class="divide-y divide-white/[0.06] max-h-80 overflow-y-auto no-scrollbar"></div>
+              <button
+                id="nav-search-view-all"
+                type="button"
+                class="hidden w-full px-4 py-2.5 bg-[#0B0B0D]/80 hover:bg-[#E50914] text-zinc-300 hover:text-white text-xs font-medium text-center border-t border-white/[0.06] transition-colors cursor-pointer"
+              >
+                Tekan Enter untuk lihat semua hasil
+              </button>
+            </div>
+          </div>
 
           <div data-nav-guest class="flex items-center gap-2">
             <a href="login.html" class="px-4 py-1.5 rounded-full text-xs font-medium text-zinc-200 hover:text-white border border-white/15 hover:border-white/30 transition-colors">
@@ -132,7 +209,8 @@
           onerror="this.onerror=null; this.src='./assets/svg/bg-pattern.svg';"
         >
         <div class="absolute inset-0 bg-gradient-to-r from-[#0B0B0D] via-[#0B0B0D]/80 sm:via-[#0B0B0D]/60 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/45 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/50 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/85 to-transparent"></div>
         <div class="absolute inset-0 bg-gradient-to-b from-[#0B0B0D]/70 via-transparent to-transparent"></div>
       </div>
 
